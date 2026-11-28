@@ -1,0 +1,3024 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#061224">
+<meta name="referrer" content="no-referrer">
+<title>119 메모리얼 에브리데이</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: dark;
+  --bg-deep: #06101e;
+  --brass-hi: #fae4aa;
+  --brass: #d4a653;
+  --brass-lo: #7a571f;
+  --ember-hi: #ff8c42;
+  --ember: #dd3f1c;
+  --ember-lo: #7a1809;
+  --cyan: #58dcff;
+  --cream-hi: #fffaf0;
+  --cream-lo: #eedbb7;
+  --ink: #101f33;
+  --text: #f3f6fa;
+  --muted: #9eb2c9;
+  --font-sans: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  --font-serif: 'Noto Serif KR', Georgia, serif;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --stage-scale: 1;
+  --stage-w: 1280px;
+  --stage-h: 720px;
+  --safe-l: 0px;
+  --safe-r: 0px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--bg-deep);
+  color: var(--text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+  user-select: none;
+}
+
+button, input, select { font: inherit; color: inherit; }
+
+/* ==========================================================================
+   PORTRAIT ROTATION GUARD (Always enforce landscape for 1-screen perfection)
+   ========================================================================== */
+.rotate-guard {
+  display: none;
+}
+@media (orientation: portrait) {
+  .rotate-guard {
+    position: fixed;
+    inset: 0;
+    z-index: 999;
+    background:
+      radial-gradient(circle at 50% 35%, rgba(221, 63, 28, 0.18), transparent 60%),
+      #06101e;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    padding: 32px;
+    text-align: center;
+  }
+  .rotate-icon {
+    width: 72px;
+    height: 72px;
+    border-radius: 20px;
+    border: 2px solid var(--brass);
+    background: rgba(20, 36, 60, 0.8);
+    display: grid;
+    place-items: center;
+    color: var(--brass-hi);
+    box-shadow: 0 0 32px rgba(212, 166, 83, 0.25);
+    animation: tiltPhone 2.2s var(--ease) infinite;
+  }
+  @keyframes tiltPhone {
+    0%, 20% { transform: rotate(0deg); }
+    50%, 80% { transform: rotate(-90deg); }
+    100% { transform: rotate(0deg); }
+  }
+  .rotate-guard h2 {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 22px;
+    color: var(--brass-hi);
+  }
+  .rotate-guard p {
+    margin: 0;
+    font-size: 14.5px;
+    line-height: 1.65;
+    color: var(--muted);
+    max-width: 300px;
+  }
+}
+
+/* ==========================================================================
+   TACTILE STUDIO BUTTONS
+   ========================================================================== */
+.gbtn {
+  --top: #264066;
+  --mid: #162842;
+  --bot: #0c1829;
+  --lip: #050b14;
+  --rim: rgba(212, 166, 83, 0.55);
+  --rim-hi: rgba(250, 228, 170, 0.92);
+  --glow: rgba(212, 166, 83, 0.28);
+
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 16px;
+  border-radius: 10px;
+  border: 1.5px solid var(--rim);
+  background: linear-gradient(180deg, var(--top) 0%, var(--mid) 52%, var(--bot) 100%);
+  color: #fff;
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  overflow: hidden;
+  box-shadow:
+    0 3px 0 var(--lip),
+    0 6px 14px rgba(0, 0, 0, 0.48),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.45);
+  transition: transform 130ms var(--ease), box-shadow 130ms var(--ease), border-color 160ms ease, filter 160ms ease;
+  touch-action: manipulation;
+}
+.gbtn::before {
+  content: '';
+  position: absolute;
+  top: 0; left: -115%;
+  width: 65%; height: 100%;
+  background: linear-gradient(105deg, transparent 20%, rgba(255, 255, 255, 0.26) 50%, transparent 80%);
+  transform: skewX(-18deg);
+  transition: left 450ms var(--ease);
+  pointer-events: none;
+}
+.gbtn::after {
+  content: '';
+  position: absolute;
+  inset: 2.5px;
+  border-radius: 7.5px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  pointer-events: none;
+}
+.gbtn:hover:not(:disabled) {
+  border-color: var(--rim-hi);
+  filter: brightness(1.08);
+  transform: translateY(-1.5px);
+  box-shadow: 0 5px 0 var(--lip), 0 10px 22px rgba(0, 0, 0, 0.58), 0 0 18px var(--glow), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+.gbtn:hover:not(:disabled)::before { left: 135%; }
+.gbtn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--lip), 0 2px 6px rgba(0, 0, 0, 0.5), inset 0 2px 4px rgba(0, 0, 0, 0.45);
+}
+.gbtn:disabled { opacity: 0.36; cursor: not-allowed; filter: grayscale(0.5); box-shadow: 0 1px 0 var(--lip); }
+.gbtn svg { width: 15px; height: 15px; flex-shrink: 0; }
+
+.gbtn-ember {
+  --top: #ff8c42; --mid: #dd3f1c; --bot: #961b0b; --lip: #540d04;
+  --rim: #f7cf86; --rim-hi: #fff2c7; --glow: rgba(255, 110, 48, 0.5);
+  text-shadow: 0 1px 2px rgba(70, 10, 0, 0.7);
+}
+.gbtn-gold {
+  --top: #ebd089; --mid: #bc8c35; --bot: #7d5717; --lip: #462f08;
+  --rim: #fff0c2; --rim-hi: #ffffff; --glow: rgba(235, 208, 137, 0.45);
+  color: #1c1204;
+  text-shadow: 0 1px 0 rgba(255, 245, 210, 0.45);
+}
+.gbtn-slate {
+  --top: #213757; --mid: #132237; --bot: #0b1524; --lip: #050b14;
+  --rim: rgba(145, 178, 216, 0.35); --rim-hi: rgba(198, 228, 255, 0.78);
+  --glow: rgba(88, 220, 255, 0.22);
+}
+.gbtn-xs { padding: 7px 13px; font-size: 12.5px; border-radius: 9px; }
+.gbtn-hud { height: 36px; padding: 0 14px; font-size: 13px; border-radius: 9px; }
+.gbtn-cmd { height: 48px; padding: 0 22px; font-size: 15.5px; font-weight: 800; border-radius: 11px; flex: 1; }
+.gbtn-cmd svg { width: 18px; height: 18px; }
+.gbtn-side { height: 36px; padding: 0 14px; font-size: 13px; font-weight: 700; border-radius: 9px; }
+.gbtn-icon { width: 36px; height: 36px; padding: 0; border-radius: 9px; }
+
+/* ==========================================================================
+   ORIGINAL HOME SCREEN (Exact Artwork + Refined Interactive Feedback + Fullscreen)
+   ========================================================================== */
+.home-viewport {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #061224;
+  overflow: hidden;
+}
+.home-viewport::before {
+  content: '';
+  position: absolute;
+  inset: -24px;
+  background: url('https://memorial119-online.memorial119-play.workers.dev/art/home.png') center / cover no-repeat;
+  filter: blur(26px) brightness(0.45) saturate(1.15);
+  pointer-events: none;
+  z-index: 0;
+}
+.home-art { z-index: 1; }
+.home-art {
+  position: relative;
+  width: min(100vw, 177.77778dvh);
+  aspect-ratio: 16 / 9;
+  line-height: 0;
+  box-shadow: 0 0 80px rgba(0, 0, 0, 0.85);
+}
+.home-art > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.home-music-removed {
+  position: absolute;
+  left: 87%; top: 0; width: 6%; height: 11%;
+  pointer-events: none;
+  background-image: url('https://memorial119-online.memorial119-play.workers.dev/art/home-no-music.webp');
+  background-size: 1666.6667% 909.0909%;
+  background-position: 92.5532% 0;
+}
+.home-hot {
+  position: absolute;
+  background: transparent;
+  border: 2px solid transparent;
+  border-radius: 20px;
+  cursor: pointer;
+  padding: 0;
+  transition: background 180ms ease, border-color 180ms ease, box-shadow 180ms ease, transform 140ms var(--ease);
+}
+.home-hot:hover {
+  background: rgba(255, 232, 170, 0.08);
+  border-color: rgba(250, 228, 170, 0.55);
+  box-shadow: 0 0 24px rgba(250, 228, 170, 0.25), inset 0 0 14px rgba(255, 240, 200, 0.15);
+}
+.home-hot:active {
+  transform: scale(0.985);
+  background: rgba(255, 232, 170, 0.16);
+}
+.home-hot:focus-visible {
+  outline: 3px solid var(--brass-hi);
+  outline-offset: -3px;
+}
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+.home-resume-wrap {
+  position: absolute;
+  bottom: 1.6%;
+  left: 43.8%;
+  width: 45.8%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(6px, 0.8vw, 12px);
+  z-index: 5;
+  pointer-events: none;
+}
+.home-resume-wrap .gbtn {
+  pointer-events: auto;
+  white-space: nowrap;
+  font-size: clamp(10px, 1.15vw, 13.5px);
+  padding: clamp(5px, 0.55vw, 8px) clamp(10px, 1.2vw, 16px);
+  border-radius: 999px;
+  line-height: 1.2;
+}
+.home-resume-wrap .gbtn svg {
+  width: clamp(12px, 1.2vw, 15px);
+  height: clamp(12px, 1.2vw, 15px);
+}
+.floating-fs {
+  position: fixed;
+  top: max(10px, env(safe-area-inset-top));
+  left: max(12px, env(safe-area-inset-left));
+  z-index: 90;
+  padding: 8px 14px;
+  font-size: 13px;
+}
+
+/* ==========================================================================
+   SINGLE-SCREEN LOCKED LANDSCAPE BOARD (1280 × 720 Logical Stage)
+   ========================================================================== */
+.stage-viewport {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: #07101e;
+}
+
+.board-stage {
+  width: var(--stage-w, 1280px);
+  height: var(--stage-h, 720px);
+  flex: none;
+  transform: scale(var(--stage-scale, 1));
+  transform-origin: center center;
+  display: grid;
+  grid-template-rows: 46px 84px minmax(0, 1fr);
+  gap: 7px;
+  padding: 8px calc(12px + var(--safe-r, 0px)) 8px calc(12px + var(--safe-l, 0px));
+  border-radius: 0;
+  background:
+    radial-gradient(ellipse at 14% 96%, rgba(221, 63, 28, 0.18), transparent 46%),
+    radial-gradient(ellipse at 88% 4%, rgba(212, 166, 83, 0.11), transparent 46%),
+    repeating-linear-gradient(45deg, rgba(255,255,255,0.01) 0 2px, transparent 2px 12px),
+    linear-gradient(180deg, #0b1729 0%, #07101e 100%);
+  border: 0;
+  position: relative;
+}
+
+/* HUD Topbar */
+.hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, rgba(21, 38, 63, 0.94), rgba(10, 20, 36, 0.96));
+  border: 1px solid rgba(212, 166, 83, 0.35);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+.hud-left { display: flex; align-items: center; gap: 9px; }
+.hud-title { font-family: var(--font-serif); font-weight: 900; font-size: 14.5px; color: var(--brass-hi); letter-spacing: -0.01em; }
+.hud-pill {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(6, 13, 24, 0.75);
+  border: 1px solid rgba(212, 166, 83, 0.28);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #d6e4f2;
+}
+.hud-right { display: flex; align-items: center; gap: 6px; }
+
+/* Players Strip */
+.players-row {
+  display: grid;
+  grid-template-columns: repeat(var(--players, 5), minmax(0, 1fr));
+  gap: 8px;
+}
+.p-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  grid-template-rows: 19px 40px 14px;
+  gap: 2px 9px;
+  padding: 6px 10px;
+  border-radius: 11px;
+  background: linear-gradient(160deg, #172b48 0%, #0b1627 100%);
+  border: 1.5px solid rgba(212, 166, 83, 0.3);
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 150ms var(--ease), border-color 160ms ease, box-shadow 160ms ease;
+}
+.p-card:hover { transform: translateY(-1.5px); border-color: var(--brass-hi); }
+.p-card.self {
+  border-color: var(--cyan);
+  box-shadow: 0 0 16px rgba(88, 220, 255, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+.p-card.active-turn {
+  border-color: var(--brass-hi);
+  box-shadow: 0 0 20px rgba(250, 228, 170, 0.38);
+}
+.p-avatar {
+  grid-row: 1 / 3;
+  position: relative;
+  width: 44px; height: 58px;
+  border-radius: 8px;
+  background-color: #162842;
+  background-image: url('https://memorial119-online.memorial119-play.workers.dev/art/board.png');
+  background-size: 1700% auto;
+  background-position: var(--face) 4.4%;
+  border: 1.5px solid rgba(212, 166, 83, 0.55);
+  overflow: hidden;
+}
+.p-rank {
+  position: absolute; bottom: 0; inset-inline: 0;
+  background: rgba(6, 12, 22, 0.88);
+  color: var(--brass-hi);
+  font-size: 9.5px; font-weight: 900; text-align: center; padding: 1px 0;
+}
+.p-head { display: flex; justify-content: space-between; align-items: baseline; gap: 4px; }
+.p-name { font-size: 13px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.p-goal { font-size: 11px; font-weight: 800; color: var(--brass-hi); font-variant-numeric: tabular-nums; }
+.p-foot {
+  grid-column: 1 / -1;
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 10px; color: var(--muted);
+}
+
+/* Tokens */
+.tok {
+  display: inline-block;
+  width: 21px; height: 21px;
+  border-radius: 5.5px;
+  flex-shrink: 0;
+  background-color: #1c314e;
+  background-image: url('https://memorial119-online.memorial119-play.workers.dev/art/tokens.jpg');
+  background-size: 590.77% 393.85%;
+  background-position: var(--tx) 29%;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  vertical-align: middle;
+}
+.tok-row { display: inline-flex; align-items: center; gap: 5px; flex-wrap: wrap; justify-content: center; }
+.tok-item { display: inline-flex; align-items: center; gap: 2px; font-size: 11.5px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.tok-item.vert { flex-direction: column; gap: 0; font-size: 10.5px; line-height: 1.1; }
+.tok-item.vert .tok { width: 19px; height: 19px; }
+
+/* Main Play Grid (strictly fills remaining 556px height) */
+.play-grid {
+  display: grid;
+  grid-template-columns: clamp(220px, 18%, 260px) minmax(0, 1fr) clamp(86px, 7.2%, 102px);
+  gap: 9px;
+  min-height: 0;
+  height: 100%;
+}
+
+.panel-box {
+  border-radius: 12px;
+  background: linear-gradient(160deg, rgba(20, 36, 60, 0.92), rgba(9, 18, 32, 0.96));
+  border: 1.5px solid rgba(212, 166, 83, 0.32);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  padding: 10px;
+}
+
+/* Left Sidebar */
+.sidebar {
+  display: grid;
+  grid-template-rows: 48px minmax(0, 1fr) 48px;
+  gap: 8px;
+  min-height: 0;
+}
+.goal-box {
+  display: flex; justify-content: space-between; align-items: center;
+  background: linear-gradient(135deg, rgba(212, 166, 83, 0.2), rgba(14, 26, 44, 0.96));
+  border-color: rgba(250, 228, 170, 0.52);
+  padding: 8px 12px;
+}
+.goal-box span { font-size: 11.5px; font-weight: 700; color: var(--brass-hi); }
+.goal-box strong { font-size: 22px; font-weight: 900; color: #fff; font-variant-numeric: tabular-nums; }
+
+.mem-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 13px 12px;
+  border-radius: 13px;
+  background: linear-gradient(155deg, var(--cream-hi) 0%, var(--cream-lo) 100%);
+  color: var(--ink);
+  border: 2.5px solid #c59643;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55), inset 0 0 0 3px rgba(255, 255, 255, 0.72), inset 0 0 0 4.5px rgba(197, 150, 67, 0.35);
+  text-align: center;
+  min-height: 0;
+}
+.mem-badge {
+  align-self: center;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #1d3557, #0f1f36);
+  color: var(--brass-hi);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+.mem-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 17.5px;
+  font-weight: 900;
+  line-height: 1.32;
+  word-break: keep-all;
+  color: #0d1c30;
+}
+.mem-recipe {
+  padding: 8px 6px;
+  border-radius: 9px;
+  background: rgba(18, 31, 51, 0.06);
+  border: 1px solid rgba(197, 150, 67, 0.35);
+  display: flex; flex-direction: column; gap: 5px;
+}
+.mem-recipe .tok { width: 24px; height: 24px; }
+.prio-main { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 19px; font-weight: 900; }
+.prio-main .tok { width: 29px; height: 29px; }
+.prio-sub { border-top: 1px dashed rgba(150, 110, 42, 0.45); padding-top: 5px; font-size: 10.5px; font-weight: 600; color: #435063; }
+.prio-row { display: flex; justify-content: center; gap: 5px; margin-top: 4px; }
+.prog-bar {
+  position: relative;
+  height: 19px;
+  border-radius: 999px;
+  background: rgba(18, 31, 51, 0.14);
+  border: 1px solid rgba(197, 150, 67, 0.45);
+  overflow: hidden;
+}
+.prog-fill { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, #cf9129, #f5ce69); transition: width 360ms var(--ease); }
+.prog-txt { position: relative; z-index: 1; font-size: 11px; font-weight: 900; line-height: 17px; color: #122033; }
+
+.comp-box {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 8px 10px; font-size: 12px; font-weight: 700;
+}
+
+/* Center Arena (Incidents + Bottom Command Dock) */
+.arena {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) 148px;
+  gap: 7px;
+  min-height: 0;
+}
+
+.inc-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--events, 4), minmax(0, 1fr));
+  gap: 8px;
+  min-height: 0;
+}
+
+.inc-card {
+  display: grid;
+  grid-template-rows: 42px minmax(0, 1fr) 50px 24px 58px;
+  border-radius: 12px;
+  background: #0b1627;
+  border: 2px solid rgba(197, 150, 67, 0.45);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 170ms var(--ease), border-color 170ms ease, box-shadow 170ms ease;
+  min-height: 0;
+}
+.inc-card:hover { transform: translateY(-2px); border-color: var(--brass-hi); }
+.inc-card.selected {
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 2px rgba(88, 220, 255, 0.28), 0 0 24px rgba(88, 220, 255, 0.36);
+  transform: translateY(-3px);
+}
+.inc-card.exact-glow {
+  border-color: var(--brass-hi);
+  box-shadow: 0 0 28px rgba(250, 228, 170, 0.55);
+}
+
+.inc-head {
+  display: flex; align-items: center; gap: 6px;
+  padding: 5px 8px;
+  background: linear-gradient(180deg, #fff9ec, #eddab5);
+  color: var(--ink);
+  border-bottom: 1px solid #c9a258;
+}
+.inc-letter {
+  width: 24px; height: 24px; border-radius: 6px;
+  background: linear-gradient(180deg, #1b3150, #0d1a2e);
+  color: var(--brass-hi);
+  font-weight: 900; font-size: 14px;
+  display: grid; place-items: center; flex-shrink: 0;
+}
+.inc-title { flex: 1; font-size: 11.5px; font-weight: 800; line-height: 1.22; word-break: keep-all; }
+.inc-info-btn {
+  width: 22px; height: 22px; border-radius: 5px;
+  border: 1px solid rgba(18, 31, 51, 0.25);
+  background: rgba(255, 255, 255, 0.65);
+  color: var(--ink); font-weight: 900; font-size: 12px;
+  display: grid; place-items: center; cursor: pointer; flex-shrink: 0;
+}
+.inc-info-btn:hover { background: #142740; color: var(--brass-hi); }
+
+.inc-art { position: relative; background: #081220; overflow: hidden; min-height: 0; }
+.inc-art img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 350ms var(--ease); }
+.inc-card:hover .inc-art img { transform: scale(1.04); }
+.inc-diff {
+  position: absolute; bottom: 0; inset-inline: 0;
+  padding: 18px 9px 5px;
+  background: linear-gradient(transparent, rgba(5, 10, 18, 0.94));
+  display: flex; justify-content: space-between; align-items: baseline;
+  font-size: 11.5px; font-weight: 700;
+}
+.inc-diff b { font-size: 20px; color: var(--brass-hi); text-shadow: 0 2px 5px #000; }
+.wait-badge { font-size: 9.5px; padding: 2px 6px; border-radius: 999px; background: var(--ember); color: #fff; font-weight: 800; }
+
+.inc-rewards {
+  display: grid; grid-template-columns: 1fr 1fr;
+  background: #f5e6c8; color: var(--ink);
+  font-size: 10.5px; font-weight: 800; text-align: center;
+  padding: 4px 3px;
+  align-items: center;
+}
+.inc-rewards > div + div { border-left: 1px solid rgba(18, 31, 51, 0.16); }
+.inc-rewards .tok { width: 19px; height: 19px; }
+
+.inc-stat {
+  display: grid; place-items: center;
+  font-size: 11px; font-weight: 800;
+  color: var(--muted); background: rgba(7, 13, 22, 0.78);
+}
+.inc-stat.ok { color: #7ae582; }
+.inc-stat.exact { color: var(--brass-hi); }
+.inc-stat.fail { color: #ff7e6e; }
+
+.slots { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; padding: 4px 6px 6px; background: #0a1424; }
+.slot {
+  height: 100%; border-radius: 6px;
+  border: 1px dashed rgba(212, 166, 83, 0.25);
+  background: rgba(5, 10, 18, 0.65);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  font-size: 11px; color: rgba(255, 255, 255, 0.22);
+}
+.slot.card {
+  border-style: solid; border-color: #cfa14c;
+  background: linear-gradient(155deg, #fffaf0, #ead4a8);
+  color: var(--ink); font-weight: 900; font-size: 19px;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45);
+  animation: flipReveal 380ms var(--ease) both;
+}
+.slot.card.back { background: linear-gradient(155deg, #213e66, #0e1e36); border-color: #6a96c7; color: var(--brass-hi); font-size: 11px; }
+.slot.card.mine { border-color: var(--ember-hi); color: var(--ember-lo); }
+.slot.card.canc { opacity: 0.48; text-decoration: line-through; filter: grayscale(0.7); }
+.slot small { font-size: 8.5px; font-weight: 800; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@keyframes flipReveal { from { opacity: 0; transform: rotateY(80deg) scale(0.88); } to { opacity: 1; transform: rotateY(0) scale(1); } }
+
+/* ==========================================================================
+   BESPOKE DISPATCH POWER CARDS (출동력 카드) & BOTTOM COMMAND DOCK
+   ========================================================================== */
+.dock {
+  display: grid;
+  grid-template-columns: 47% minmax(0, 1fr);
+  gap: 10px;
+  min-height: 0;
+}
+.hand-dock {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 14px;
+}
+.pile {
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  font-size: 10.5px; font-weight: 700; color: var(--muted); min-width: 48px;
+}
+.pile-box {
+  width: 42px; height: 58px; border-radius: 7px;
+  background: linear-gradient(155deg, #1f3d66 0%, #0d1d34 100%);
+  border: 1.5px solid rgba(212, 166, 83, 0.55);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  font-size: 16px; font-weight: 900; color: var(--brass-hi);
+  box-shadow: 0 3px 0 #050c17, 0 5px 10px rgba(0, 0, 0, 0.5), inset 0 0 0 2px rgba(255, 255, 255, 0.08);
+}
+
+.hand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  flex: 1;
+  height: 100%;
+}
+
+/* Custom-crafted physical dispatch card */
+.pcard {
+  position: relative;
+  width: 78px;
+  height: 114px;
+  padding: 0;
+  border-radius: 10px;
+  border: 2px solid #c99d4b;
+  background:
+    radial-gradient(circle at 50% 42%, rgba(255, 255, 255, 0.96) 0%, rgba(245, 236, 215, 0.98) 70%, #e4cfa2 100%);
+  color: #10233d;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow:
+    0 5px 0 #6e4f1a,
+    0 10px 18px rgba(0, 0, 0, 0.55),
+    inset 0 0 0 3px rgba(255, 255, 255, 0.85),
+    inset 0 0 0 4px rgba(18, 35, 61, 0.14);
+  transform: rotate(var(--tilt, 0deg));
+  transition: transform 180ms var(--ease), box-shadow 180ms ease, border-color 180ms ease;
+}
+.pcard-corner-tl, .pcard-corner-br {
+  position: absolute;
+  font-size: 10px;
+  font-weight: 900;
+  color: #1e3a5f;
+  line-height: 1;
+}
+.pcard-corner-tl { top: 6px; left: 7px; }
+.pcard-corner-br { bottom: 6px; right: 7px; transform: rotate(180deg); }
+.pcard-emblem {
+  position: absolute;
+  width: 44px; height: 44px;
+  opacity: 0.09;
+  color: #10233d;
+  pointer-events: none;
+}
+.pcard-num {
+  position: relative;
+  z-index: 1;
+  font-family: var(--font-sans);
+  font-size: 38px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: #10233d;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9);
+  margin-top: -4px;
+}
+.pcard-tag {
+  position: relative;
+  z-index: 1;
+  margin-top: 4px;
+  padding: 1.5px 7px;
+  border-radius: 999px;
+  background: #132844;
+  color: var(--brass-hi);
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.pcard:hover:not(:disabled) {
+  transform: translateY(-9px) rotate(0deg) scale(1.05);
+  border-color: var(--cyan);
+  box-shadow: 0 8px 0 #1c4c70, 0 14px 26px rgba(0, 0, 0, 0.6), 0 0 20px rgba(88, 220, 255, 0.35), inset 0 0 0 3px #fff;
+}
+.pcard.active {
+  transform: translateY(-13px) rotate(0deg) scale(1.07);
+  border-color: var(--ember-hi);
+  background: radial-gradient(circle at 50% 40%, #fffdf6 0%, #ffe6c4 75%, #f5c384 100%);
+  box-shadow: 0 9px 0 #7a1809, 0 16px 28px rgba(221, 63, 28, 0.52), 0 0 0 2px #ffe09e, inset 0 0 0 3px #fff;
+}
+.pcard.active .pcard-num { color: #b8230f; }
+.pcard.active .pcard-tag { background: #b8230f; color: #fff; }
+.pcard:disabled { opacity: 0.36; cursor: not-allowed; }
+
+.cmd-dock {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 13px 16px;
+}
+.cmd-dock h3 { margin: 0; font-size: 17px; color: var(--brass-hi); font-weight: 800; letter-spacing: -0.01em; }
+.cmd-dock p { margin: 0; font-size: 13px; color: #c7d6e6; line-height: 1.45; }
+.cmd-btns { display: flex; gap: 10px; width: 100%; margin-top: 2px; }
+
+/* Right Supply Rail */
+.supply-rail {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-align: center;
+  padding: 9px 7px;
+}
+.supply-rail h4 { margin: 0 0 4px; font-size: 11px; color: var(--brass-hi); letter-spacing: 0.04em; }
+.sup-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 4.5px 3px; border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums;
+}
+.deck-stat {
+  margin-top: 6px; padding-top: 6px;
+  border-top: 1px solid rgba(212, 166, 83, 0.3);
+  font-size: 10px; color: var(--muted);
+}
+.deck-stat strong { display: block; font-size: 13px; color: var(--brass-hi); margin-top: 1px; }
+
+/* AI Emotes */
+.emote-pop {
+  position: absolute; top: 54px; left: 6px; z-index: 45;
+  width: 78px; pointer-events: none;
+  animation: popIn 260ms var(--ease) both;
+}
+.p-card:last-child .emote-pop { left: auto; right: 6px; }
+.emote-pop.out { animation: popOut 240ms ease-in forwards; }
+.emote-pop img { width: 100%; height: auto; display: block; filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.68)); }
+.emote-txt {
+  padding: 5px 9px; border-radius: 9px;
+  background: var(--cream-hi); color: var(--ink);
+  font-size: 11px; font-weight: 800; border: 2px solid var(--brass);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55); white-space: nowrap;
+}
+@keyframes popIn { from { opacity: 0; transform: translateY(10px) scale(0.8); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes popOut { to { opacity: 0; transform: translateY(-6px) scale(0.9); } }
+
+/* ==========================================================================
+   MODALS (Bulletproof, Zero stopPropagation)
+   ========================================================================== */
+.modal-backdrop {
+  position: fixed; inset: 0; z-index: 200;
+  background: rgba(3, 7, 14, 0.8);
+  backdrop-filter: blur(8px);
+  display: grid; place-items: center; padding: 14px;
+  animation: fadeBg 140ms ease-out;
+}
+@keyframes fadeBg { from { opacity: 0; } to { opacity: 1; } }
+
+.modal-box {
+  width: min(780px, 94vw); max-height: 92dvh;
+  display: flex; flex-direction: column;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #12223a 0%, #0a1424 100%);
+  border: 2px solid rgba(212, 166, 83, 0.65);
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+  animation: modalRise 210ms var(--ease);
+}
+.modal-box.compact { width: min(460px, 92vw); }
+@keyframes modalRise { from { opacity: 0; transform: translateY(12px) scale(0.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+.modal-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 13px 20px;
+  background: rgba(6, 12, 22, 0.55);
+  border-bottom: 1px solid rgba(212, 166, 83, 0.28);
+}
+.modal-head h2 { margin: 0; font-family: var(--font-serif); font-size: 18px; color: var(--brass-hi); }
+.modal-body { padding: 18px 20px; overflow-y: auto; display: grid; gap: 14px; }
+.modal-body.cream { background: var(--cream-hi); color: var(--ink); }
+.modal-foot {
+  padding: 12px 20px;
+  border-top: 1px solid rgba(212, 166, 83, 0.22);
+  background: rgba(6, 12, 22, 0.45);
+  display: flex; justify-content: flex-end; gap: 9px;
+}
+
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.field label { display: block; font-size: 12px; font-weight: 700; color: var(--brass-hi); margin-bottom: 5px; }
+.field select {
+  width: 100%; padding: 9px 11px; border-radius: 8px;
+  background: #0d1a2e; border: 1.5px solid rgba(212, 166, 83, 0.4);
+  color: #fff; font-weight: 700; cursor: pointer;
+}
+.row-item {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.08); gap: 14px;
+}
+.two-cols { display: grid; grid-template-columns: 220px 1fr; gap: 20px; align-items: start; }
+.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+.qa-box {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(212, 166, 83, 0.24);
+  border-radius: 9px; padding: 10px 13px;
+}
+.qa-box summary { font-weight: 800; cursor: pointer; font-size: 13.5px; color: var(--brass-hi); }
+.qa-box p { margin: 8px 0 0; font-size: 13px; line-height: 1.65; color: #d6e2f0; }
+
+.exact-showcase {
+  padding: 18px; border-radius: 13px; text-align: center;
+  background: linear-gradient(155deg, var(--cream-hi), var(--cream-lo));
+  color: var(--ink); border: 3px double #c59643;
+  box-shadow: 0 0 34px rgba(250, 228, 170, 0.4);
+  display: grid; gap: 10px;
+}
+.exact-showcase h3 { margin: 0; padding: 7px; border-radius: 7px; background: #13253e; color: var(--brass-hi); font-size: 16px; }
+.prank-img {
+  height: 150px; border-radius: 9px;
+  background: url('https://memorial119-online.memorial119-play.workers.dev/art/exact-prank-reference.jpg') 49.8% 48.5% / 710% auto no-repeat;
+  border: 1px solid rgba(18, 31, 51, 0.2);
+}
+
+.shimmer { position: relative; overflow: hidden; }
+.shimmer::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(110deg, transparent 25%, rgba(255,255,255,0.6) 50%, transparent 75%);
+  transform: translateX(-120%); animation: sweep 1.5s var(--ease) forwards; pointer-events: none;
+}
+@keyframes sweep { to { transform: translateX(120%); } }
+
+#toast {
+  position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+  z-index: 300; padding: 10px 20px; border-radius: 999px;
+  background: linear-gradient(180deg, #1b3150, #0d1a2e);
+  border: 1.5px solid var(--brass); color: var(--brass-hi);
+  font-size: 13px; font-weight: 700; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.72);
+  display: none;
+}
+
+/* ==========================================================================
+   FRIEND ROOM LOBBY (Studio Tactile Styling)
+   ========================================================================== */
+.lobby-stage {
+  position: fixed;
+  inset: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background:
+    radial-gradient(ellipse at 20% 100%, rgba(221, 63, 28, 0.2), transparent 55%),
+    radial-gradient(ellipse at 85% 0%, rgba(212, 166, 83, 0.14), transparent 50%),
+    #060e1a;
+  overflow: auto;
+}
+.lobby-panel {
+  width: min(920px, 96vw);
+  max-height: 94dvh;
+  overflow-y: auto;
+  border-radius: 18px;
+  background: linear-gradient(170deg, rgba(18, 34, 58, 0.96), rgba(9, 18, 32, 0.98));
+  border: 2px solid rgba(212, 166, 83, 0.55);
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  padding: 22px 26px;
+  display: grid;
+  gap: 16px;
+}
+.lobby-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(212, 166, 83, 0.28);
+}
+.lobby-top h1 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 24px;
+  color: var(--brass-hi);
+}
+.lobby-code-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.lobby-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: var(--brass-hi);
+  background: rgba(6, 12, 22, 0.78);
+  border: 1px solid rgba(212, 166, 83, 0.45);
+  padding: 7px 14px;
+  border-radius: 9px;
+}
+.lobby-settings {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.lobby-seats {
+  display: grid;
+  grid-template-columns: repeat(var(--cap, 5), minmax(0, 1fr));
+  gap: 10px;
+}
+.lobby-seat {
+  padding: 14px 10px;
+  border-radius: 12px;
+  background: rgba(8, 16, 28, 0.72);
+  border: 1.5px solid rgba(212, 166, 83, 0.28);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+}
+.lobby-seat.me { border-color: var(--cyan); box-shadow: 0 0 16px rgba(88, 220, 255, 0.2); }
+.lobby-seat.empty { border-style: dashed; opacity: 0.72; }
+.lobby-seat .p-avatar { width: 52px; height: 64px; }
+.lobby-seat b { font-size: 14px; color: #fff; }
+.lobby-seat small { font-size: 11.5px; color: var(--muted); }
+.lobby-seat .ready-pill {
+  padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 800;
+  background: rgba(122, 229, 130, 0.16); color: #7ae582; border: 1px solid rgba(122, 229, 130, 0.45);
+}
+.lobby-seat .wait-pill {
+  padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
+  background: rgba(255, 255, 255, 0.06); color: var(--muted); border: 1px solid rgba(255, 255, 255, 0.14);
+}
+.lobby-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(212, 166, 83, 0.22);
+}
+.text-input {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: #0d1a2e;
+  border: 1.5px solid rgba(212, 166, 83, 0.45);
+  color: #fff;
+  font-weight: 700;
+}
+.text-input:focus { outline: 2px solid var(--cyan); border-color: var(--cyan); }
+
+
+.safe-probe {
+  position: fixed;
+  top: 0; left: 0;
+  width: env(safe-area-inset-left, 0px);
+  height: env(safe-area-inset-right, 0px);
+  pointer-events: none;
+  visibility: hidden;
+  z-index: -1;
+}
+
+.mode-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  background: rgba(88, 220, 255, 0.14);
+  color: var(--cyan);
+  border: 1px solid rgba(88, 220, 255, 0.35);
+}
+.mode-chip.p2p {
+  background: rgba(250, 228, 170, 0.15);
+  color: var(--brass-hi);
+  border-color: rgba(250, 228, 170, 0.45);
+}
+@media (max-height: 540px) {
+  .lobby-stage { padding: 6px; }
+  .lobby-panel { padding: 12px 16px; gap: 10px; border-radius: 13px; max-height: 97dvh; }
+  .lobby-top { padding-bottom: 8px; gap: 8px; }
+  .lobby-top h1 { font-size: 18px; }
+  .lobby-code { font-size: 14px; padding: 5px 10px; }
+  .lobby-seat { padding: 8px 6px; gap: 4px; }
+  .lobby-seat .p-avatar { width: 38px; height: 46px; }
+  .lobby-seat b { font-size: 12px; }
+  .lobby-seat small { font-size: 10px; }
+  .lobby-actions { padding-top: 6px; }
+  .lobby-actions .gbtn-cmd { height: 40px; font-size: 13.5px; min-width: 150px !important; }
+  .field select, .text-input { padding: 7px 9px; font-size: 12.5px; }
+}
+
+
+.lobby-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 9px 14px;
+  border-radius: 10px;
+  background: rgba(6, 13, 24, 0.65);
+  border: 1px solid rgba(212, 166, 83, 0.25);
+  font-size: 13px;
+  color: #dce7f3;
+}
+.lobby-warn {
+  padding: 9px 13px;
+  border-radius: 10px;
+  background: rgba(221, 63, 28, 0.16);
+  border: 1px solid rgba(255, 140, 66, 0.45);
+  color: #ffd8b8;
+  font-size: 12px;
+  line-height: 1.55;
+}
+.lobby-seat .bot-ctrls {
+  width: 100%;
+  display: grid;
+  gap: 5px;
+  margin-top: 2px;
+}
+.lobby-seat .bot-ctrls select {
+  width: 100%;
+  padding: 5px 7px;
+  border-radius: 7px;
+  background: #0d1a2e;
+  border: 1px solid rgba(212, 166, 83, 0.4);
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.lobby-seat .bot-ctrls label {
+  display: grid;
+  gap: 2px;
+  text-align: left;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--brass-hi);
+}
+.lobby-settings-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+  gap: 10px;
+  align-items: end;
+}
+@media (max-height: 540px) {
+  .lobby-settings-3 { grid-template-columns: repeat(3, minmax(0, 1fr)) auto; gap: 6px; }
+  .lobby-seat .bot-ctrls select { padding: 3px 5px; font-size: 10.5px; }
+  .lobby-warn { padding: 6px 10px; font-size: 11px; }
+}
+
+</style>
+</head>
+<body>
+<div class="rotate-guard" aria-live="polite">
+  <div class="rotate-icon">
+    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+  </div>
+  <h2>가로 화면으로 돌려 주세요</h2>
+  <p>119 메모리얼 에브리데이는 모든 사건 카드와 손패를 한 화면에 꽉 채워 즐길 수 있도록 가로 전용으로 설계되었습니다.</p>
+</div>
+
+<div class="safe-probe" id="safe-probe" aria-hidden="true"></div>
+<div id="app"></div>
+<div id="modal-root"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const ASSET_BASE = 'https://memorial119-online.memorial119-play.workers.dev';
+const TOKEN_NAMES = ['화재 진압', '인명 구조', '응급 처치', '현장 지원', '특별 지원'];
+const TOKEN_POS = [5.1, 27.7, 50.2, 72.8, 95.1];
+const POWER_DECK = [1, 1, 2, 2, 3, 3, 4, 5];
+const CAPS = [3, 3, 3, 3, 2];
+const STOCK = [15, 15, 15, 15, 10];
+
+// Original Home Hotspots (exact coordinates from presentation.mjs)
+const HOME_CONTROLS = [
+  { action: 'setup', label: '게임 시작', x: 44.3, y: 43, w: 44.4, h: 19.5 },
+  { action: 'room-create-form', label: '방 만들기', x: 43.8, y: 64.5, w: 22.4, h: 12.5 },
+  { action: 'room-join-form', label: '초대 링크로 참여', x: 66.8, y: 64.5, w: 22.8, h: 12.5 },
+  { action: 'tutorial-guide', label: '튜토리얼', x: 43.8, y: 78, w: 22.4, h: 12.2 },
+  { action: 'help', label: '게임 방법', x: 66.8, y: 78, w: 22.8, h: 12.2 },
+  { action: 'settings', label: '설정', x: 93.8, y: 1.6, w: 4.7, h: 8.4 }
+];
+
+const ICO = {
+  flame: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c.5 4.2-3 6.2-3 10a5 5 0 0 0 10 0c0-3.2-2.2-5.5-3.4-7.2-.2 1.8-1.4 2.8-2.4 2.8C12.2 7.6 13 4.8 12 2Z"/></svg>',
+  shield: '<svg class="pcard-emblem" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3Z"/></svg>',
+  fs: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>',
+  book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>',
+  help: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+  gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>',
+  home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>'
+};
+
+const EVENTS = [
+  {"id":"E01","difficulty":3,"title":"소규모 적치물 화재","first":[1,0,0,0,0],"second":[0,0,0,0,0]},
+  {"id":"E02","difficulty":3,"title":"골목길 낙하물 안전조치","first":[0,0,0,1,0],"second":[0,0,0,0,0]},
+  {"id":"E03","difficulty":4,"title":"차량 엔진룸 화재","first":[1,0,0,0,0],"second":[0,0,0,0,0]},
+  {"id":"E04","difficulty":4,"title":"야외 실신자 응급처치","first":[0,0,1,0,0],"second":[0,0,0,0,0]},
+  {"id":"E05","difficulty":4,"title":"주방 조리대 화재","first":[1,0,0,0,0],"second":[0,0,0,0,0]},
+  {"id":"E06","difficulty":4,"title":"야외 폐기물 화재","first":[1,0,0,0,0],"second":[0,0,0,0,0]},
+  {"id":"E07","difficulty":4,"title":"공원 낙상환자 응급처치","first":[0,0,1,0,0],"second":[0,0,0,0,0]},
+  {"id":"E08","difficulty":5,"title":"공사장 고립 부상자 대응","first":[0,0,1,0,0],"second":[0,1,0,0,0]},
+  {"id":"E09","difficulty":5,"title":"화재현장 고립자 구조","first":[0,1,0,0,0],"second":[0,0,1,0,0]},
+  {"id":"E10","difficulty":5,"title":"생활시설 갇힘사고 구조","first":[0,1,0,0,0],"second":[0,0,1,0,0]},
+  {"id":"E11","difficulty":5,"title":"침수현장 구조 진입지원","first":[0,0,0,1,0],"second":[0,1,0,0,0]},
+  {"id":"E12","difficulty":5,"title":"야간 수색 현장지원","first":[0,0,0,1,0],"second":[0,1,0,0,0]},
+  {"id":"E13","difficulty":5,"title":"공사장 구조 장비지원","first":[0,0,0,1,0],"second":[0,1,0,0,0]},
+  {"id":"E14","difficulty":5,"title":"하천 고립자 합동구조","first":[0,1,0,0,0],"second":[0,0,0,1,0]},
+  {"id":"E15","difficulty":6,"title":"다중추돌 차량 갇힘 구조","first":[0,2,0,0,0],"second":[0,0,1,0,0]},
+  {"id":"E16","difficulty":6,"title":"창고 화재 합동진압","first":[2,0,0,0,0],"second":[0,0,1,0,0]},
+  {"id":"E17","difficulty":6,"title":"다중환자 현장 이송지원","first":[0,0,0,2,0],"second":[0,0,1,0,0]},
+  {"id":"E18","difficulty":6,"title":"상가 화재·인명수색","first":[2,0,0,0,0],"second":[0,1,0,0,0]},
+  {"id":"E19","difficulty":6,"title":"침수지역 대피·구급지원","first":[0,0,0,2,0],"second":[0,0,1,0,0]},
+  {"id":"E20","difficulty":6,"title":"공장 화재 진압·용수지원","first":[2,0,0,0,0],"second":[0,0,0,1,0]},
+  {"id":"E21","difficulty":6,"title":"다중 연기흡입 환자 대응","first":[0,0,2,0,0],"second":[0,1,0,0,0]},
+  {"id":"E22","difficulty":6,"title":"구조현장 다중 부상자 처치","first":[0,0,2,0,0],"second":[0,1,0,0,0]},
+  {"id":"E23","difficulty":7,"title":"대형 산불 주민 대피지원","first":[0,0,0,2,0],"second":[1,0,0,0,0]},
+  {"id":"E24","difficulty":7,"title":"지하주차장 화재 인명구조","first":[0,2,0,0,0],"second":[1,0,0,0,0]},
+  {"id":"E25","difficulty":7,"title":"건물 붕괴 다중인명 구조","first":[0,2,0,0,0],"second":[0,0,0,1,0]},
+  {"id":"E26","difficulty":7,"title":"대형 화재 광역 현장지원","first":[0,0,0,2,0],"second":[1,0,0,0,0]},
+  {"id":"E27","difficulty":7,"title":"대형 교통사고 다수환자 대응","first":[0,0,2,0,0],"second":[0,0,0,1,0]},
+  {"id":"E28","difficulty":7,"title":"광역재난 응급의료 대응","first":[0,0,2,0,0],"second":[0,0,0,1,0]},
+  {"id":"E29","difficulty":7,"title":"수난 다중 고립자 합동구조","first":[0,2,0,0,0],"second":[0,0,0,1,0]},
+  {"id":"E30","difficulty":8,"title":"고층건물 화재 구조·구급","first":[0,1,1,0,0],"second":[1,0,0,0,0]},
+  {"id":"E31","difficulty":8,"title":"산업시설 폭발 구조·구급","first":[0,1,1,0,0],"second":[1,0,0,0,0]},
+  {"id":"E32","difficulty":8,"title":"물류단지 대형화재 진압","first":[2,0,0,0,0],"second":[0,0,1,0,0]},
+  {"id":"E33","difficulty":8,"title":"지하복합시설 대형화재 인명구조","first":[0,2,0,0,0],"second":[1,0,0,0,0]},
+  {"id":"E34","difficulty":8,"title":"광역 산불 확산 방어","first":[2,0,0,0,0],"second":[0,0,0,1,0]},
+  {"id":"E35","difficulty":9,"title":"초고층 복합화재 광역 합동대응","first":[1,0,0,2,0],"second":[0,0,0,0,1]},
+  {"id":"E36","difficulty":9,"title":"광역 복합재난 다수환자 합동대응","first":[0,0,2,1,0],"second":[1,0,0,0,0]}
+];
+
+const MEMORIES = [
+  {"id":"M01","type":"주력형","title":"화홍(花紅)","description":"현장에서 사용했던 폐소방관창을 녹여 만든 추모 상징물. 소방청 순직 소방관 추모시설에서 순직 영웅들의 희생과 기억을 상징한다.","costs":[[3,1,1,0],[3,1,0,1],[3,0,1,1]],"conditionText":"화재 진압 3개 + 나머지 기본 세 종류 중 서로 다른 두 종류 각 1개"},
+  {"id":"M02","type":"주력형","title":"소방의 날 · 11월 9일","description":"화재 예방에 대한 경각심을 높이고 국민의 생명과 재산을 지키기 위해 매년 11월 9일로 정한 법정기념일. 우리 곁의 안전을 지켜 온 소방의 역할과 헌신을 돌아보고 감사의 마음을 되새기는 날이기도 하다.","costs":[[3,1,1,0],[3,1,0,1],[3,0,1,1]],"conditionText":"화재 진압 3개 + 나머지 기본 세 종류 중 서로 다른 두 종류 각 1개"},
+  {"id":"M03","type":"주력형","title":"순직한 소방영웅들","description":"소방청 순직소방관추모관에 마련된 순직 소방영웅들의 온라인 추모공간. 한 분 한 분의 기록과 순직 경위를 살펴보고, 온라인으로 분향·헌화하거나 추모의 글을 남길 수 있다.","costs":[[3,1,1,0],[3,1,0,1],[3,0,1,1]],"conditionText":"화재 진압 3개 + 나머지 기본 세 종류 중 서로 다른 두 종류 각 1개"},
+  {"id":"M04","type":"주력형","title":"소방영웅길","description":"2001년 홍제동 화재에서 순직한 여섯 소방관을 기억하기 위해 사고 현장 인근에 지정된 서울의 명예도로다.","costs":[[1,3,1,0],[1,3,0,1],[0,3,1,1]],"conditionText":"인명 구조 3개 + 나머지 기본 세 종류 중 서로 다른 두 종류 각 1개"},
+  {"id":"M05","type":"주력형","title":"119메모리얼데이","description":"순직 소방공무원의 희생을 국민이 함께 기억하고 참여하며 기리는 소방청의 국민 참여형 추모문화제다.","costs":[[1,3,1,0],[1,3,0,1],[0,3,1,1]],"conditionText":"인명 구조 3개 + 나머지 기본 세 종류 중 서로 다른 두 종류 각 1개"},
+  {"id":"M06","type":"주력형","title":"소방가족 희망나눔","description":"순직 등으로 가족을 잃은 소방 유가족의 회복과 자립을 돕는 비영리 사단법인. 유가족과 자녀들이 삶을 이어갈 수 있도록 여러 지원사업을 펼친다.","costs":[[1,3,1,0],[1,3,0,1],[0,3,1,1]],"conditionText":"인명 구조 3개 + 나머지 기본 세 종류 중 서로 다른 두 종류 각 1개"},
+  {"id":"M07","type":"주력형","title":"소방충혼탑 「부활의 빛」","description":"홍제동 화재를 계기로 순직 소방인의 넋을 기리기 위해 세운 소방충혼탑. 작품명 「부활의 빛」에는 순직 영령을 감싸고 위로하는 뜻이 담겨 있다.","costs":[[1,1,3,0],[1,0,3,1],[0,1,3,1]],"conditionText":"응급 처치 3개 + 나머지 기본 세 종류 중 서로 다른 두 종류 각 1개"},
+  {"id":"M08","type":"주력형","title":"하늘로 쓰는 편지","description":"시민과 동료들이 순직 소방관에게 감사와 추모의 마음을 글로 남길 수 있도록 마련된 소방청 순직소방관추모관의 온라인 공간이다.","costs":[[1,1,3,0],[1,0,3,1],[0,1,3,1]],"conditionText":"응급 처치 3개 + 나머지 기본 세 종류 중 서로 다른 두 종류 각 1개"},
+  {"id":"M09","type":"주력형","title":"S-OIL 소방영웅지킴이","description":"2006년부터 이어져 온 소방관과 소방가족 지원 프로그램. 순직 소방관 유가족과 유자녀 지원, 공상 소방관 지원, 소방영웅 시상 등으로 소방의 헌신에 보답하고 있다.","costs":[[1,1,3,0],[1,0,3,1],[0,1,3,1]],"conditionText":"응급 처치 3개 + 나머지 기본 세 종류 중 서로 다른 두 종류 각 1개"},
+  {"id":"M10","type":"주력형","title":"119기념공원","description":"부산119안전체험관에 마련된 추모공원. 소방관 추모 동상과 부산에서 순직한 소방관 7명의 위령비가 있어 시민들이 그 희생을 기억할 수 있다.","costs":[[1,1,0,3],[1,0,1,3],[0,1,1,3]],"conditionText":"현장 지원 3개 + 나머지 기본 세 종류 중 서로 다른 두 종류 각 1개"},
+  {"id":"M11","type":"주력형","title":"순직소방공무원 추모식","description":"국립대전현충원 등을 중심으로 순직 소방공무원의 희생과 소방정신을 함께 기리는 정기 추모행사다.","costs":[[1,1,0,3],[1,0,1,3],[0,1,1,3]],"conditionText":"현장 지원 3개 + 나머지 기본 세 종류 중 서로 다른 두 종류 각 1개"},
+  {"id":"M12","type":"주력형","title":"영화 〈소방관〉","description":"2001년 홍제동 화재와 현장에서 순직한 여섯 소방관의 실화를 바탕으로 만들어져 그들의 희생을 대중에게 다시 알린 영화다.","costs":[[1,1,0,3],[1,0,1,3],[0,1,1,3]],"conditionText":"현장 지원 3개 + 나머지 기본 세 종류 중 서로 다른 두 종류 각 1개"},
+  {"id":"M13","type":"복합형","title":"보라매안전체험관 ‘추모의 벽’","description":"서울지역 순직 소방관들의 이름을 별과 함께 새겨 시민들이 그 희생을 기억할 수 있도록 마련한 추모공간이다.","costs":[[2,2,1,0]],"conditionText":"화재 진압 2개 + 인명 구조 2개 + 응급 처치 1개"},
+  {"id":"M14","type":"복합형","title":"U+ 119 메모리얼런","description":"순직 소방관의 이름이 적힌 배번호를 달고 함께 달리며 기억과 감사를 행동으로 이어가는 국민 참여형 추모행사. 참가비는 소방 유가족 지원에 사용된다.","costs":[[2,2,0,1]],"conditionText":"화재 진압 2개 + 인명 구조 2개 + 현장 지원 1개"},
+  {"id":"M15","type":"복합형","title":"강원특별자치도 순직소방인 추모비","description":"태백에 조성된 공식 현충시설. 작품명은 「잊지 않겠습니다.」이며 순직 소방공무원과 의용소방대원의 희생을 함께 기억한다.","costs":[[2,1,2,0]],"conditionText":"화재 진압 2개 + 인명 구조 1개 + 응급 처치 2개"},
+  {"id":"M16","type":"복합형","title":"추모곡 「님에게」","description":"소방인 조선호가 작사한 순직 소방관 추모곡. 순직소방공무원 정기추모식에서 불리며, 순직한 소방인들을 기억하고 기리는 뜻을 담고 있다.","costs":[[2,0,2,1]],"conditionText":"화재 진압 2개 + 응급 처치 2개 + 현장 지원 1개"},
+  {"id":"M17","type":"복합형","title":"국립대전현충원 소방공무원 묘역","description":"국가와 국민을 위해 헌신하다 순직한 소방공무원들이 국가의 예우 속에 안장되는 국립묘지의 소방공무원 묘역이다.","costs":[[2,1,0,2]],"conditionText":"화재 진압 2개 + 인명 구조 1개 + 현장 지원 2개"},
+  {"id":"M18","type":"복합형","title":"의용소방대의 날 · 3월 19일","description":"매년 3월 19일, 지역사회의 안전을 위해 봉사해 온 의용소방대의 헌신과 공로를 기리기 위해 정한 법정기념일이다.","costs":[[2,0,1,2]],"conditionText":"화재 진압 2개 + 응급 처치 1개 + 현장 지원 2개"},
+  {"id":"M19","type":"복합형","title":"소방관 이병곤길","description":"서해대교 주탑 화재 진압 중 순직한 이병곤 소방령의 이름과 희생을 기억하기 위해 평택에 지정된 명예도로다.","costs":[[1,2,2,0]],"conditionText":"화재 진압 1개 + 인명 구조 2개 + 응급 처치 2개"},
+  {"id":"M20","type":"복합형","title":"눈부신 외출","description":"순직 소방공무원 부모님들이 함께 여행하며 서로의 아픔을 나누고 마음을 돌볼 수 있도록 마련된 유가족 치유 프로그램이다.","costs":[[0,2,2,1]],"conditionText":"인명 구조 2개 + 응급 처치 2개 + 현장 지원 1개"},
+  {"id":"M21","type":"복합형","title":"순직소방공무원 합동안장식","description":"순직 소방공무원들을 국립대전현충원에 함께 모시는 안장 행사. 헌화와 분향, 묵념 등의 추모 의식을 통해 고인의 희생을 기리고 영면을 기원한다.","costs":[[1,2,0,2]],"conditionText":"화재 진압 1개 + 인명 구조 2개 + 현장 지원 2개"},
+  {"id":"M22","type":"복합형","title":"119메모리얼데이 기념곡 「영웅을 기억하며」","description":"119메모리얼데이를 위해 만들어진 기념곡. 가수 홍경민이 참여해 순직 소방관의 희생을 기억하고 유가족에게 위로를 전했다.","costs":[[0,2,1,2]],"conditionText":"인명 구조 2개 + 응급 처치 1개 + 현장 지원 2개"},
+  {"id":"M23","type":"복합형","title":"전북119안전체험관 순직 소방공무원 추모시설","description":"임실 전북119안전체험관에 조성된 상설 추모시설. 전북에서 국민의 생명과 재산을 지키다 순직한 소방공무원들을 함께 기억하는 공간이다.","costs":[[1,0,2,2]],"conditionText":"화재 진압 1개 + 응급 처치 2개 + 현장 지원 2개"},
+  {"id":"M24","type":"복합형","title":"순직소방관 롤링네임","description":"순직소방공무원 정기추모식의 마지막 순서에 상영되는 헌정영상. 어린이 합창단이 추모곡 「님에게」를 부르는 동안 소방활동 중 순직한 소방관과 의용소방대원의 이름이 한 분씩 화면에 이어진다.","costs":[[0,1,2,2]],"conditionText":"인명 구조 1개 + 응급 처치 2개 + 현장 지원 2개"},
+  {"id":"M25","type":"균형형","title":"소방관 노명래길","description":"울산 화재 현장에서 인명수색 중 순직한 노명래 소방교의 희생정신을 기억하기 위해 울산에 지정된 명예도로다.","costs":[[2,1,1,1]],"conditionText":"화재 진압 2개 + 인명 구조 1개 + 응급 처치 1개 + 현장 지원 1개"},
+  {"id":"M26","type":"균형형","title":"KBS 119상","description":"1996년부터 KBS가 재난 현장에서 국민의 생명과 안전을 지켜 온 소방관들의 헌신과 공로를 기리기 위해 마련한 상. 2026년에는 순직 소방공무원의 숭고한 희생을 기억하고 기리기 위한 ‘소방영웅상’이 새롭게 신설됐다.","costs":[[2,1,1,1]],"conditionText":"화재 진압 2개 + 인명 구조 1개 + 응급 처치 1개 + 현장 지원 1개"},
+  {"id":"M27","type":"균형형","title":"경남소방헬기 추락 순직 소방인 위령비","description":"1996년 지리산에서 조난자 구조 임무 중 발생한 소방헬기 추락사고의 희생을 기리기 위해 산청에 세운 위령비다.","costs":[[1,2,1,1]],"conditionText":"화재 진압 1개 + 인명 구조 2개 + 응급 처치 1개 + 현장 지원 1개"},
+  {"id":"M28","type":"균형형","title":"1인당 119원 기부 챌린지","description":"영화 〈소방관〉의 유료 관객 한 명당 119원을 적립해 공상 소방공무원의 치료와 회복을 돕는 기금으로 이어간 기부 캠페인이다.","costs":[[1,2,1,1]],"conditionText":"화재 진압 1개 + 인명 구조 2개 + 응급 처치 1개 + 현장 지원 1개"},
+  {"id":"M29","type":"균형형","title":"순직 소방인 위패봉안식","description":"현충일에 새롭게 봉안되는 순직 소방인의 위패를 소방충혼탑에 모시고 그 이름과 희생을 기리는 추모 의식이다.","costs":[[1,1,2,1]],"conditionText":"화재 진압 1개 + 인명 구조 1개 + 응급 처치 2개 + 현장 지원 1개"},
+  {"id":"M30","type":"균형형","title":"기억의 산책","description":"독도 임무 중 순직한 소방항공대원들이 근무하고 훈련했던 장소를 유가족과 동료들이 함께 걸으며 추억을 나누는 추모 프로그램이다.","costs":[[1,1,2,1]],"conditionText":"화재 진압 1개 + 인명 구조 1개 + 응급 처치 2개 + 현장 지원 1개"},
+  {"id":"M31","type":"균형형","title":"석란정 순직 소방관 추모비","description":"2017년 강릉 석란정 화재 현장에서 순직한 이영욱 소방경과 이호현 소방교를 사고가 있었던 장소에서 기억하기 위해 세운 추모비다.","costs":[[1,1,1,2]],"conditionText":"화재 진압 1개 + 인명 구조 1개 + 응급 처치 1개 + 현장 지원 2개"},
+  {"id":"M32","type":"균형형","title":"순직소방관 추모 백서","description":"순직 소방관과 대한민국의 추모 기록을 자료로 남겨 시간이 지나도 그 희생과 기억을 다시 찾을 수 있도록 한 기록물이다.","costs":[[1,1,1,2]],"conditionText":"화재 진압 1개 + 인명 구조 1개 + 응급 처치 1개 + 현장 지원 2개"},
+  {"id":"M33","type":"집중형","title":"중앙119구조본부 추모공원","description":"중앙119구조본부 안에 마련된 추모공간. 독도 해상 응급환자 이송 임무 중 순직한 소방항공대원들을 유가족과 동료들이 함께 기억하는 장소다.","costs":[[3,2,0,0],[2,3,0,0]],"conditionText":"화재 진압 3개 + 인명 구조 2개 또는 화재 진압 2개 + 인명 구조 3개"},
+  {"id":"M34","type":"집중형","title":"소방정신기념관","description":"순직소방공무원추모기념회가 운영하는 온라인 기록공간. 순직 소방인들의 이름과 기록을 모아 숭고한 소방정신을 기억하고 전한다.","costs":[[0,3,2,0],[0,2,3,0]],"conditionText":"인명 구조 3개 + 응급 처치 2개 또는 인명 구조 2개 + 응급 처치 3개"},
+  {"id":"M35","type":"집중형","title":"故 이재곤 소방관 추모비","description":"1977년 남대문시장 화재 진압에 출동했다가 순직한 미8군 용산소방서 소속 故 이재곤 소방관을 기리기 위해 미8군이 세운 추모비다.","costs":[[0,0,3,2],[0,0,2,3]],"conditionText":"응급 처치 3개 + 현장 지원 2개 또는 응급 처치 2개 + 현장 지원 3개"},
+  {"id":"M36","type":"집중형","title":"순직소방공무원 추모주간","description":"순직소방공무원추모기념회가 매년 10월 넷째 주를 중심으로 순직 소방공무원을 기억하는 기간. 정기추모식과 함께 그들의 희생과 소방정신을 되새긴다.","costs":[[2,0,0,3],[3,0,0,2]],"conditionText":"화재 진압 2개 + 현장 지원 3개 또는 화재 진압 3개 + 현장 지원 2개"}
+];
+
+const QA_LIST = [
+  ["같은 숫자를 내면 어떻게 되나요?","같은 사건에 같은 숫자를 낸 플레이어는 모두 일반 보상 순위에서 제외됩니다. 숫자는 합계에 포함되고, 정확 대응 조건을 충족하면 정확 대응 카드도 받습니다."],
+  ["사건은 언제 성공하나요?","모두 낸 숫자의 합이 사건 난이도 이상이면 성공합니다. 미달하면 일반 보상과 정확 대응 보상을 받지 못합니다."],
+  ["정확 대응 카드는 언제 뽑나요?","두 명 이상이 같은 사건에 낸 숫자 합이 난이도와 정확히 같으면, 일반 보상 처리 뒤 참가자 모두 한 장씩 뽑습니다."],
+  ["장난전화 카드를 뽑으면 어떻게 되나요?","소방관의 시간과 힘을 소모시키는 장난전화 카드를 뽑으면 추가 토큰을 받지 못합니다. 이미 받은 일반 보상은 유지됩니다."],
+  ["토큰은 몇 개까지 보유하나요?","기본 토큰은 종류마다 3개, 특별 지원은 2개까지입니다. 한도를 넘는 보상은 공급처에 남습니다."],
+  ["특별 지원은 언제 사용할 수 있나요?","기본 토큰만으로 완성할 수 없고 허용된 조합에서 한 개만 부족할 때 그 한 개를 대신합니다. 기억 카드 한 장에 최대 1개만 사용할 수 있습니다."],
+  ["동시에 목표를 달성하면 누가 이기나요?","그 턴의 모든 완성을 처리한 뒤 목표 달성자끼리 남은 토큰 총수(특별 지원 포함) → 특별 지원 수 순으로 비교하며, 모두 같으면 공동 승리입니다."]
+];
+
+const EMOTES = {
+  support: [
+    {label:'화이팅!', file:'응원형/07_화이팅.png', tag:'start'},
+    {label:'좋아요!', file:'응원형/02_좋아요.png', tag:'good'},
+    {label:'나이스!', file:'응원형/08_나이스.png', tag:'exact'},
+    {label:'멋져요!', file:'응원형/03_멋져요.png', tag:'complete'}
+  ],
+  fiery: [
+    {label:'가보자!', file:'불꽃_승부형/01_가보자.png', tag:'start'},
+    {label:'좋아 이 흐름이야!', file:'불꽃_승부형/12_좋아_이_흐름이야.png', tag:'good'},
+    {label:'이건 이긴다!', file:'불꽃_승부형/02_이건_이긴다.png', tag:'exact'},
+    {label:'역시 내 실력이야!', file:'불꽃_승부형/06_역시_내_실력이야.png', tag:'complete'}
+  ],
+  analyst: [
+    {label:'흠...', file:'신중_분석형/11_흠.png', tag:'start'},
+    {label:'계획대로!', file:'신중_분석형/04_계획대로.png', tag:'good'},
+    {label:'정확 대응 발동', file:'신중_분석형/02_정확_대응_발동.png', tag:'exact'},
+    {label:'딱 맞네!', file:'신중_분석형/07_딱_맞네.png', tag:'complete'}
+  ],
+  cool: [
+    {label:'음...', file:'까칠_냉정형/08_음_2.png', tag:'start'},
+    {label:'나쁘지 않네', file:'까칠_냉정형/12_나쁘지_않네.png', tag:'good'},
+    {label:'...좋아.', file:'까칠_냉정형/11_좋아.png', tag:'exact'},
+    {label:'...좋아.', file:'까칠_냉정형/11_좋아.png', tag:'complete'}
+  ]
+};
+
+const Store = {
+  get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch {} },
+  del(k) { try { localStorage.removeItem(k); } catch {} }
+};
+
+// ===== Adaptive Edge-to-Edge Fullscreen Scaling Engine (Zero Side Margins) =====
+function fitStage() {
+  const vw = Math.max(1, window.visualViewport?.width || window.innerWidth);
+  const vh = Math.max(1, window.visualViewport?.height || window.innerHeight);
+  const ratio = vw / vh;
+
+  // Compact mobile landscape (e.g. phone 360-500px tall) uses a slightly tighter logical height (656px)
+  // so every card, token, and button renders larger and crisper on phones while filling 100% width.
+  const baseH = vh < 540 ? 656 : 720;
+  const minW = 1140;
+  let logicalW, logicalH, scale;
+
+  if (ratio >= minW / baseH) {
+    // Wide / Ultra-wide landscape (16:9, 19.5:9, 20:9, 21:9 Galaxy/iPhone): fill 100% height & 100% width!
+    logicalH = baseH;
+    scale = vh / logicalH;
+    logicalW = Math.min(2000, Math.ceil(vw / scale));
+    // Re-sync scale if clamped on extreme super-ultrawide monitors
+    if (logicalW * scale < vw) scale = vw / logicalW;
+  } else {
+    // Narrower landscape (e.g. 4:3 tablet): fill 100% width & 100% height!
+    logicalW = minW;
+    scale = vw / logicalW;
+    logicalH = Math.ceil(vh / scale);
+  }
+
+  // Compensate safe-area-insets (camera punch-hole / notch) inside the scaled logical stage
+  const probe = document.getElementById('safe-probe');
+  const rawSafeL = probe ? probe.getBoundingClientRect().width : 0;
+  const rawSafeR = probe ? probe.getBoundingClientRect().height : 0;
+  const safeL = Math.round(rawSafeL / Math.max(0.1, scale));
+  const safeR = Math.round(rawSafeR / Math.max(0.1, scale));
+
+  const root = document.documentElement.style;
+  root.setProperty('--stage-w', logicalW + 'px');
+  root.setProperty('--stage-h', logicalH + 'px');
+  root.setProperty('--stage-scale', Math.max(0.1, scale).toFixed(5));
+  root.setProperty('--safe-l', safeL + 'px');
+  root.setProperty('--safe-r', safeR + 'px');
+}
+window.addEventListener('resize', fitStage);
+window.addEventListener('orientationchange', () => setTimeout(fitStage, 120));
+window.visualViewport?.addEventListener('resize', fitStage);
+document.addEventListener('fullscreenchange', () => {
+  fitStage();
+  document.querySelectorAll('[data-fs-label]').forEach(el => {
+    el.textContent = document.fullscreenElement ? '화면 복귀' : '전체 화면';
+  });
+});
+
+async function toggleFullscreen() {
+  try {
+    if (document.fullscreenElement) {
+      await document.exitFullscreen();
+    } else if (document.documentElement.requestFullscreen) {
+      await document.documentElement.requestFullscreen();
+      try { await screen.orientation?.lock?.('landscape'); } catch {}
+    } else {
+      toast('브라우저 메뉴의 "홈 화면에 추가"로 전체 화면을 즐겨보세요.');
+    }
+  } catch {
+    toast('이 브라우저에서는 전체 화면 전환이 제한되어 있습니다.');
+  }
+}
+
+// ===== Web Audio Synthesizer =====
+const SFX = {
+  ctx: null, enabled: true,
+  tone(freq, dur, type = 'sine', vol = 0.04, delay = 0) {
+    if (!this.enabled) return;
+    try {
+      if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+      if (this.ctx.state === 'suspended') this.ctx.resume();
+      const t = this.ctx.currentTime + delay;
+      const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+      o.type = type; o.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol, t + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(this.ctx.destination);
+      o.start(t); o.stop(t + dur + 0.02);
+    } catch {}
+  },
+  click() { this.tone(540, 0.05, 'triangle', 0.025); },
+  select() { this.tone(680, 0.055, 'sine', 0.03); },
+  confirm() { this.tone(330, 0.08, 'triangle', 0.04); this.tone(495, 0.12, 'sine', 0.035, 0.05); },
+  reveal() { this.tone(440, 0.08, 'sine', 0.03); this.tone(554, 0.11, 'sine', 0.03, 0.06); },
+  exact() { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.tone(f, 0.28, 'sine', 0.045, i * 0.07)); },
+  complete() { [392, 493.88, 587.33, 783.99].forEach((f, i) => this.tone(f, 0.45, 'triangle', 0.042, i * 0.09)); }
+};
+
+// ===== Core Rules Engine (v1.5) =====
+const sum = a => a.reduce((s, x) => s + x, 0);
+const shuffle = a => { const r = [...a]; for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; };
+const receive = (tokens, award) => tokens.map((v, i) => Math.min(CAPS[i], v + award[i]));
+const deficit = p => Math.min(...p.costs.map(c => sum(c.map((n, i) => Math.max(0, n - p.tokens[i])))));
+function payments(p) {
+  const base = p.costs.filter(c => c.every((v, i) => v <= p.tokens[i])).map(c => [...c, 0]);
+  if (base.length) return base;
+  if (!p.tokens[4]) return [];
+  return p.costs.filter(c => sum(c.map((v, i) => Math.max(0, v - p.tokens[i]))) === 1)
+    .map(c => [...c.map((v, i) => Math.min(v, p.tokens[i])), 1]);
+}
+function choosePayment(p) {
+  const opts = payments(p); if (!opts.length) return null;
+  const reserve = t => sum(t.slice(0, 4).map(n => n * 0.35 + (n > 0 ? 0.45 : 0))) + t[4] * 1.1;
+  return opts.map(spent => ({ spent, v: reserve(p.tokens.map((n, i) => n - spent[i])) })).sort((a, b) => b.v - a.v)[0].spent;
+}
+function exactReward(q) {
+  const v = [0, 0, 0, 0, 0];
+  if (q <= 9) return v;
+  if (q <= 17) { v[Math.floor((q - 10) / 2)] = 1; return v; }
+  return q === 18 ? [1, 0, 1, 0, 0] : q === 19 ? [0, 1, 0, 1, 0] : [0, 0, 0, 0, 1];
+}
+function winners(players, goal) {
+  let ps = players.filter(p => p.completed >= goal); if (!ps.length) return [];
+  const maxT = Math.max(...ps.map(p => sum(p.tokens))); ps = ps.filter(p => sum(p.tokens) === maxT);
+  const maxS = Math.max(...ps.map(p => p.tokens[4])); return ps.filter(p => p.tokens[4] === maxS).map(p => p.id);
+}
+function rankPlayers(players, winIds = []) {
+  const score = p => [Number(winIds.includes(p.id)), p.completed, sum(p.tokens), p.tokens[4]];
+  const cmp = (a, b) => {
+    if (winIds.includes(a.id) && winIds.includes(b.id)) return 0;
+    const x = score(a), y = score(b);
+    for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return y[i] - x[i];
+    return 0;
+  };
+  const sorted = [...players].sort(cmp);
+  let r = 1;
+  return sorted.map((player, i) => { if (i && cmp(sorted[i - 1], player) !== 0) r = i + 1; return { player, rank: r }; });
+}
+function decideAI(st, p) {
+  const level = p.level || st.level || 'normal';
+  const style = { support: 'needs', fiery: 'bold', analyst: 'precise', cool: 'cautious' }[p.persona] || 'needs';
+  const actions = [];
+  p.hand.forEach((power, cardIndex) => {
+    st.events.forEach(e => {
+      const other = (st.players.length - 1) / st.events.length;
+      const succProb = 1 / (1 + Math.exp((e.difficulty - power - other * 2.3) / 1.35));
+      const firstProb = Math.min(0.92, Math.max(0.12, 0.15 + power * 0.15));
+      const val = award => {
+        const after = { ...p, tokens: receive(p.tokens, award) };
+        const d0 = deficit(p), d1 = deficit(after);
+        return (d0 - d1) * 2.5 + (payments(after).length ? 4.5 : 0) + sum(after.tokens.map((x, i) => x - p.tokens[i])) * 0.25 + (after.tokens[4] - p.tokens[4]) * 1.8;
+      };
+      const exactBonus = Math.exp(-Math.abs(e.difficulty - power - 2.4) * 0.45) * 0.9;
+      let score = succProb * (val(e.first) * firstProb + val(e.second) * (1 - firstProb)) - power * 0.08;
+      if (style === 'bold') score += power * 0.5 + succProb * 0.6;
+      else if (style === 'precise') score += exactBonus * 2.1 + (e.difficulty > power ? 0.25 : -0.45);
+      else if (style === 'cautious') score += succProb * 1.6 - power * 0.25;
+      else score += exactBonus * 0.8;
+      score += (Math.random() - 0.5) * (level === 'easy' ? 3.5 : level === 'normal' ? 1.1 : 0.25);
+      actions.push({ cardIndex, eventId: e.id, score });
+    });
+  });
+  actions.sort((a, b) => b.score - a.score);
+  return actions[0];
+}
+
+// ===== State =====
+let screen = 'home', state = null, draft = { card: null, event: null }, exactQueue = [];
+let online = null; // { code, key, data, mode: 'worker'|'p2p' }
+let pollBusy = false, lastOnlineRound = 0, lastOnlinePhase = '';
+let serverModePromise = null;
+
+// Detect if Cloudflare Worker backend (/api/health) is running on this origin
+function detectBackendMode() {
+  if (serverModePromise) return serverModePromise;
+  if (!location.protocol.startsWith('http')) {
+    serverModePromise = Promise.resolve('p2p');
+    return serverModePromise;
+  }
+  serverModePromise = (async () => {
+    try {
+      const ctrl = new AbortController();
+      const tid = setTimeout(() => ctrl.abort(), 2200);
+      const r = await fetch('/api/health', { cache: 'no-store', signal: ctrl.signal });
+      clearTimeout(tid);
+      if (r.ok) {
+        const j = await r.json().catch(() => null);
+        if (j?.ok) return 'worker';
+      }
+    } catch {}
+    return 'p2p';
+  })();
+  return serverModePromise;
+}
+
+// ===== Built-in Zero-Server P2P Friend Room Engine (PeerJS WebRTC) =====
+// Fallback P2P room mode when opened without a backend server.
+const P2P = {
+  peer: null,
+  isHost: false,
+  code: null,
+  hostConn: null,
+  guestConns: new Map(),
+  room: null,
+  wakeLock: null,
+  sdkPromise: null,
+
+  loadSDK() {
+    if (window.Peer) return Promise.resolve();
+    if (this.sdkPromise) return this.sdkPromise;
+    const urls = [
+      'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js',
+      'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js'
+    ];
+    this.sdkPromise = new Promise((resolve, reject) => {
+      let idx = 0;
+      const tryLoad = () => {
+        if (idx >= urls.length) { reject(Error('실시간 연결 모듈을 불러오지 못했습니다. 인터넷 연결을 확인하세요.')); return; }
+        const s = document.createElement('script');
+        s.src = urls[idx++];
+        s.onload = () => resolve();
+        s.onerror = () => { s.remove(); tryLoad(); };
+        document.head.appendChild(s);
+      };
+      tryLoad();
+    });
+    return this.sdkPromise;
+  },
+
+  async holdWakeLock() {
+    try {
+      if ('wakeLock' in navigator && !this.wakeLock) {
+        this.wakeLock = await navigator.wakeLock.request('screen');
+        this.wakeLock.addEventListener('release', () => { this.wakeLock = null; });
+      }
+    } catch {}
+  },
+
+  makeCode() {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    return Array.from({ length: 6 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+  },
+
+  destroy() {
+    try { this.wakeLock?.release(); } catch {}
+    this.wakeLock = null;
+    try { this.hostConn?.close(); } catch {}
+    for (const c of this.guestConns.values()) { try { c.close(); } catch {} }
+    this.guestConns.clear();
+    try { this.peer?.destroy(); } catch {}
+    this.peer = null; this.isHost = false; this.code = null; this.hostConn = null; this.room = null;
+  },
+
+  startGameObj(members, cfg) {
+    const cap = Math.max(3, Math.min(5, Number(cfg.capacity) || members.length));
+    const goal = Math.max(3, Math.min(7, Number(cfg.goal) || 3));
+    const rule = cfg.rule === 'relay' ? 'relay' : 'classic';
+    if (members.length !== cap) throw Error(`정원(${cap}명)을 채워야 시작할 수 있습니다. 친구를 기다리거나 [+ AI 추가]를 눌러주세요.`);
+    const memoryPool = shuffle(MEMORIES), eventPool = shuffle(EVENTS);
+    const defaultPersonas = ['support', 'fiery', 'analyst', 'cool'];
+    const players = members.map((m, i) => {
+      const mem = memoryPool.pop(), deck = shuffle(POWER_DECK);
+      return {
+        id: m.id, name: m.name, ai: !!m.bot, level: m.level || 'normal',
+        persona: m.persona || defaultPersonas[i % 4],
+        tokens: [0, 0, 0, 0, 0], completed: 0, completedIds: [], memoryId: mem.id, costs: mem.costs,
+        hand: deck.splice(0, 3), deck, discard: []
+      };
+    });
+    const g = {
+      rule, level: 'normal', goal, round: 1, start: 0, phase: 'selection', players,
+      events: eventPool.splice(0, cap - 1).map(e => ({ ...e, waited: false })),
+      eventPool, eventDiscard: [], memoryPool,
+      exactPool: Array.from({ length: 20 }, (_, i) => i + 1), exactDiscard: [],
+      actions: {}, decisions: {}, readyNext: [], facts: [], completions: [], winners: []
+    };
+    if (g.rule === 'relay') this.driveRelay(g);
+    return g;
+  },
+
+  awardToks(g, p, val) {
+    const sup = getSupply(g), actual = val.map((n, i) => Math.min(n, sup[i])), before = [...p.tokens];
+    p.tokens = receive(p.tokens, actual);
+    return p.tokens.map((n, i) => n - before[i]);
+  },
+
+  drawEx(g) {
+    if (!g.exactPool.length) { g.exactPool = [...g.exactDiscard]; g.exactDiscard = []; }
+    const [q] = g.exactPool.splice(Math.floor(Math.random() * g.exactPool.length), 1);
+    g.exactDiscard.push(q); return q;
+  },
+
+  resolve(g) {
+    g.phase = 'completion'; g.facts = []; g.decisions = {};
+    for (const e of g.events) {
+      const choices = Object.values(g.actions).filter(a => a.eventId === e.id);
+      if (!choices.length) continue;
+      const total = sum(choices.map(a => a.power)), success = total >= e.difficulty;
+      const exact = success && choices.length >= 2 && total === e.difficulty;
+      const counts = {}; choices.forEach(a => counts[a.power] = (counts[a.power] || 0) + 1);
+      const ranked = success ? choices.filter(a => counts[a.power] === 1).sort((a, b) => b.power - a.power) : [];
+      const cancelled = success ? choices.filter(a => counts[a.power] > 1).map(a => a.id) : [];
+      const grants = {}, draws = {};
+      ranked.slice(0, 2).forEach((a, i) => {
+        grants[a.id] = this.awardToks(g, g.players.find(x => x.id === a.id), i === 0 ? e.first : e.second);
+      });
+      if (exact) {
+        for (let k = 0; k < g.players.length; k++) {
+          const p = g.players[(g.start + k) % g.players.length];
+          if (choices.some(a => a.id === p.id)) {
+            const q = this.drawEx(g); draws[p.id] = q;
+            const gain = this.awardToks(g, p, exactReward(q));
+            grants[p.id] = gain.map((n, i) => n + (grants[p.id]?.[i] || 0));
+          }
+        }
+      }
+      g.facts.push({ id: e.id, total, success, exact, ranked, cancelled, choices, grants, draws });
+    }
+    for (const p of g.players) {
+      if (p.ai) g.decisions[p.id] = choosePayment(p);
+      else if (!payments(p).length) g.decisions[p.id] = null;
+    }
+    if (g.players.every(p => p.id in g.decisions)) this.finalize(g);
+  },
+
+  finalize(g) {
+    g.completions = [];
+    for (const p of g.players) {
+      const spent = g.decisions[p.id];
+      if (spent) {
+        p.tokens = p.tokens.map((n, i) => n - spent[i]);
+        p.completed++; p.completedIds.push(p.memoryId);
+        g.completions.push({ id: p.id, memoryId: p.memoryId, spent });
+      }
+    }
+    g.winners = winners(g.players, g.goal);
+    g.phase = g.winners.length ? 'ended' : 'result';
+    g.readyNext = [];
+  },
+
+  advance(g) {
+    for (let k = 0; k < g.players.length; k++) {
+      const p = g.players[(g.start + k) % g.players.length];
+      if (g.completions.some(c => c.id === p.id) && g.memoryPool.length) {
+        const m = g.memoryPool.pop(); p.memoryId = m.id; p.costs = m.costs;
+      }
+    }
+    for (const p of g.players) {
+      const a = g.actions[p.id];
+      p.hand.splice(a.cardIndex, 1); p.discard.push(a.power);
+      if (!p.deck.length) { p.deck = shuffle(p.discard); p.discard = []; }
+      p.hand.push(p.deck.pop());
+    }
+    const removed = [];
+    g.events = g.events.map(e => {
+      if (Object.values(g.actions).some(a => a.eventId === e.id) || e.waited) { removed.push(e.id); return null; }
+      return { ...e, waited: true };
+    });
+    g.eventDiscard.push(...removed);
+    g.events = g.events.map(e => {
+      if (e) return e;
+      if (!g.eventPool.length) { g.eventPool = shuffle(g.eventDiscard.map(id => EVENTS.find(x => x.id === id))); g.eventDiscard = []; }
+      return { ...g.eventPool.pop(), waited: false };
+    });
+    g.round++; g.start = (g.start + 1) % g.players.length;
+    g.phase = 'selection'; g.actions = {}; g.decisions = {}; g.readyNext = []; g.facts = []; g.completions = [];
+    if (g.rule === 'relay') this.driveRelay(g);
+  },
+
+  driveRelay(g) {
+    while (g.phase === 'selection') {
+      const cur = relayActor(g);
+      if (!cur || !cur.ai) return;
+      const move = decideAI(g, cur);
+      g.actions[cur.id] = { id: cur.id, cardIndex: move.cardIndex, power: cur.hand[move.cardIndex], eventId: move.eventId };
+      if (Object.keys(g.actions).length === g.players.length) { this.resolve(g); return; }
+    }
+  },
+
+  visibleFor(s, viewerId) {
+    const g = s.game;
+    let gameView = null;
+    if (g) {
+      const self = g.players.find(p => p.id === viewerId);
+      const actionsPub = g.phase === 'selection'
+        ? (g.rule === 'relay' ? Object.values(g.actions).map(({ id, eventId }) => ({ id, eventId })) : [])
+        : Object.values(g.actions);
+      gameView = {
+        rule: g.rule, level: g.level, goal: g.goal, round: g.round, start: g.start, phase: g.phase,
+        selfId: viewerId,
+        actor: g.rule === 'relay' && g.phase === 'selection' ? (relayActor(g)?.id || null) : null,
+        hand: self ? [...self.hand] : [],
+        deckCount: self ? self.deck.length : 0,
+        ownAction: g.actions[viewerId] ? { cardIndex: g.actions[viewerId].cardIndex, eventId: g.actions[viewerId].eventId } : null,
+        paymentOptions: g.phase === 'completion' && self && !(viewerId in g.decisions) ? payments(self) : [],
+        decisionMade: viewerId in g.decisions,
+        readyNext: [...g.readyNext],
+        humanCount: g.players.filter(p => !p.ai).length,
+        supply: getSupply(g),
+        eventCount: g.eventPool.length,
+        exactCount: g.exactPool.length,
+        memoryCount: g.memoryPool.length,
+        events: g.events.map(e => ({ ...e })),
+        actions: actionsPub,
+        facts: g.phase === 'selection' ? [] : g.facts,
+        completions: g.completions,
+        winners: g.winners,
+        players: g.players.map(p => ({
+          id: p.id, name: p.name, ai: p.ai, level: p.level, persona: p.persona, tokens: [...p.tokens],
+          completed: p.completed, completedIds: [...p.completedIds], memoryId: p.memoryId,
+          costs: p.costs, discard: [...p.discard], committed: !!g.actions[p.id]
+        }))
+      };
+    }
+    return {
+      code: s.code,
+      mode: 'p2p',
+      self: viewerId,
+      hostId: s.hostId,
+      rev: s.rev,
+      settings: s.settings,
+      members: s.members.map(({ id, name, bot, level, persona, ready }) => ({ id, name, bot: !!bot, level, persona, ready })),
+      game: gameView
+    };
+  },
+
+  broadcast() {
+    if (!this.room) return;
+    const hostMember = this.room.members.find(m => m.id === this.room.hostId);
+    if (hostMember) syncOnlineState(this.visibleFor(this.room, hostMember.id));
+    for (const m of this.room.members.filter(x => !x.bot && x.id !== this.room.hostId)) {
+      const conn = this.guestConns.get(m.key);
+      if (conn?.open) {
+        try { conn.send({ kind: 'state', data: this.visibleFor(this.room, m.id) }); } catch {}
+      }
+    }
+  },
+
+  hostHandle(c, conn = null) {
+    const s = this.room;
+    if (!s) throw Error('방이 종료되었습니다.');
+    const personas = ['support', 'fiery', 'analyst', 'cool'];
+    const levels = ['easy', 'normal', 'hard'];
+    let p = c.key ? s.members.find(x => !x.bot && x.key === c.key) : null;
+
+    if (c.type === 'join' && !p) {
+      if (s.game) throw Error('이미 게임이 시작된 방입니다.');
+      if (s.members.length >= s.settings.capacity) throw Error('방 정원이 가득 찼습니다. (방장이 AI를 빼서 자리를 만들 수 있습니다)');
+      const key = 'k_' + Math.random().toString(36).slice(2) + Date.now().toString(36);
+      const name = String(c.name || '').trim().slice(0, 16) || `소방대원 ${s.seq + 1}`;
+      p = { key, id: 'p' + (s.seq++), name, bot: false, ready: false };
+      s.members.push(p);
+      if (conn) this.guestConns.set(key, conn);
+      s.rev++;
+      const view = { ...this.visibleFor(s, p.id), key };
+      if (conn?.open) conn.send({ kind: 'joined', data: view });
+      this.broadcast();
+      return view;
+    }
+    if (!p) throw Error('참가 인증이 필요합니다.');
+    if (conn) this.guestConns.set(p.key, conn);
+    const isHost = s.hostId === p.id;
+
+    switch (c.type) {
+      case 'view': break;
+      case 'configure': {
+        if (!isHost || s.game) throw Error('대기실 방장만 설정할 수 있습니다.');
+        const cfg = { ...s.settings, ...(c.settings || {}) };
+        if (cfg.capacity < s.members.length) throw Error('현재 참가 인원보다 정원을 줄일 수 없습니다. AI를 먼저 빼 주세요.');
+        s.settings = cfg;
+
+        if (c.addAI) {
+          if (s.members.length >= s.settings.capacity) throw Error('이미 정원이 가득 찼습니다.');
+          const num = ++s.botSeq;
+          s.members.push({ id: 'bot' + num, name: `AI ${num}`, bot: true, level: 'normal', persona: personas[(num - 1) % 4], ready: true });
+        }
+        if (c.removeAI && c.botId) {
+          const idx = s.members.findIndex(m => m.bot && m.id === c.botId);
+          if (idx >= 0) s.members.splice(idx, 1);
+        }
+        if (c.botId && !c.removeAI && (c.level || c.persona)) {
+          const bot = s.members.find(m => m.bot && m.id === c.botId);
+          if (bot) {
+            if (levels.includes(c.level)) bot.level = c.level;
+            if (personas.includes(c.persona)) bot.persona = c.persona;
+          }
+        }
+        if (c.seatId !== undefined && Number.isInteger(c.seat)) {
+          const from = s.members.findIndex(m => m.id === c.seatId);
+          const to = c.seat;
+          if (from >= 0 && to >= 0 && to < s.members.length && from !== to) {
+            [s.members[from], s.members[to]] = [s.members[to], s.members[from]];
+          }
+        }
+        s.members.forEach(m => { if (!m.bot && m.id !== s.hostId) m.ready = false; });
+        s.rev++;
+        break;
+      }
+      case 'ready':
+        if (s.game) throw Error('이미 시작되었습니다.');
+        if (!isHost) { p.ready = !p.ready; s.rev++; }
+        break;
+      case 'start':
+        if (!isHost || s.game) throw Error('방장만 시작할 수 있습니다.');
+        if (s.members.length !== s.settings.capacity) throw Error(`정원(${s.settings.capacity}명)을 채워야 시작할 수 있습니다. [+ AI 추가]를 눌러주세요.`);
+        if (!s.members.every(m => m.ready)) throw Error('모든 친구가 준비 완료를 눌러야 시작할 수 있습니다.');
+        s.game = this.startGameObj(s.members, s.settings);
+        s.rev++;
+        break;
+      case 'submit': {
+        const g = s.game; if (!g || g.phase !== 'selection') throw Error('출동 선택 시간이 아닙니다.');
+        const gp = g.players.find(x => x.id === p.id);
+        if (g.actions[p.id]) throw Error('이미 출동을 확정했습니다.');
+        if (g.rule === 'relay' && relayActor(g)?.id !== p.id) throw Error('아직 내 차례가 아닙니다.');
+        const { cardIndex, eventId } = c.value || {};
+        g.actions[p.id] = { id: p.id, cardIndex, power: gp.hand[cardIndex], eventId };
+        if (g.rule === 'relay') {
+          if (Object.keys(g.actions).length === g.players.length) this.resolve(g);
+          else this.driveRelay(g);
+        } else {
+          const humans = g.players.filter(x => !x.ai);
+          if (humans.every(h => !!g.actions[h.id])) {
+            for (const bot of g.players.filter(x => x.ai && !g.actions[x.id])) {
+              const mv = decideAI(g, bot);
+              g.actions[bot.id] = { id: bot.id, cardIndex: mv.cardIndex, power: bot.hand[mv.cardIndex], eventId: mv.eventId };
+            }
+            this.resolve(g);
+          }
+        }
+        s.rev++;
+        break;
+      }
+      case 'complete': {
+        const g = s.game; if (!g || g.phase !== 'completion') throw Error('완성 단계가 아닙니다.');
+        g.decisions[p.id] = c.value?.spent ?? null;
+        if (g.players.every(x => x.id in g.decisions)) this.finalize(g);
+        s.rev++;
+        break;
+      }
+      case 'next': {
+        const g = s.game; if (!g || g.phase !== 'result') throw Error('다음 출동 단계가 아닙니다.');
+        if (!g.readyNext.includes(p.id)) g.readyNext.push(p.id);
+        const humans = g.players.filter(x => !x.ai);
+        if (humans.every(h => g.readyNext.includes(h.id))) this.advance(g);
+        s.rev++;
+        break;
+      }
+      case 'rematch':
+        if (!isHost || !s.game || s.game.phase !== 'ended') throw Error('게임 종료 후 방장만 가능합니다.');
+        s.game = null;
+        s.members.forEach(m => { if (!m.bot && m.id !== s.hostId) m.ready = false; });
+        s.rev++;
+        break;
+      case 'leave':
+        if (isHost) {
+          for (const gc of this.guestConns.values()) { try { gc.send({ kind: 'closed' }); } catch {} }
+          this.destroy();
+          return { left: true };
+        }
+        if (s.game) {
+          const gp = s.game.players.find(x => x.id === p.id);
+          if (gp) { gp.ai = true; gp.name += ' (AI)'; }
+        }
+        s.members = s.members.filter(x => x.id !== p.id);
+        this.guestConns.delete(p.key);
+        s.rev++;
+        if (conn?.open) conn.send({ kind: 'state', data: { left: true } });
+        this.broadcast();
+        return { left: true };
+    }
+    this.broadcast();
+    return this.visibleFor(s, p.id);
+  },
+
+  async createHost(name, settings) {
+    await this.loadSDK();
+    this.destroy();
+    const code = this.makeCode();
+    const hostKey = 'h_' + Math.random().toString(36).slice(2);
+    const cleanName = String(name || '').trim().slice(0, 16) || '방장';
+    this.room = {
+      code,
+      hostId: 'p0',
+      seq: 1,
+      botSeq: 0,
+      settings: { rule: settings.rule || 'classic', capacity: Number(settings.capacity) || 5, goal: Number(settings.goal) || 3 },
+      members: [{ key: hostKey, id: 'p0', name: cleanName, bot: false, ready: true }],
+      game: null,
+      rev: 1
+    };
+    this.isHost = true;
+    this.code = code;
+
+    await new Promise((resolve, reject) => {
+      const peer = new window.Peer('m119-room-' + code, {
+        config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }] }
+      });
+      this.peer = peer;
+      const t = setTimeout(() => reject(Error('실시간 방 연결 시간이 초과되었습니다. 다시 시도해 주세요.')), 10000);
+      peer.on('open', () => { clearTimeout(t); this.holdWakeLock(); resolve(); });
+      peer.on('disconnected', () => { if (this.peer && !this.peer.destroyed) { try { this.peer.reconnect(); } catch {} } });
+      peer.on('error', err => { clearTimeout(t); reject(Error('연결 오류: ' + (err.type || err.message))); });
+      peer.on('connection', conn => {
+        conn.on('data', msg => {
+          try { this.hostHandle(msg, conn); }
+          catch (err) { try { conn.send({ kind: 'error', error: err.message }); } catch {} }
+        });
+      });
+    });
+
+    return { ...this.visibleFor(this.room, 'p0'), key: hostKey };
+  },
+
+  async joinGuest(rawCode, name) {
+    await this.loadSDK();
+    this.destroy();
+    const code = String(rawCode || '').trim().toUpperCase();
+    if (!/^[A-Z0-9]{6,16}$/.test(code)) throw Error('방 코드를 정확히 입력해 주세요.');
+    this.isHost = false;
+    this.code = code;
+
+    return new Promise((resolve, reject) => {
+      const peer = new window.Peer({
+        config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }] }
+      });
+      this.peer = peer;
+      let settled = false;
+      const t = setTimeout(() => { if (!settled) { settled = true; reject(Error('방을 찾을 수 없습니다. P2P 임시 모드에서는 방장 화면이 켜져 있어야 합니다.')); } }, 12000);
+      peer.on('error', err => {
+        if (!settled) {
+          settled = true; clearTimeout(t);
+          const msg = err.type === 'peer-unavailable'
+            ? '방에 연결할 수 없습니다. 방장 화면이 닫혔거나 백그라운드로 내려가 방이 종료되었을 수 있습니다.'
+            : '연결 실패: ' + err.message;
+          reject(Error(msg));
+        }
+      });
+      peer.on('open', () => {
+        const conn = peer.connect('m119-room-' + code, { reliable: true });
+        this.hostConn = conn;
+        conn.on('open', () => {
+          conn.send({ type: 'join', name: String(name || '').trim().slice(0, 16) || '소방친구' });
+        });
+        conn.on('data', msg => {
+          if (msg.kind === 'error') {
+            if (!settled) { settled = true; clearTimeout(t); reject(Error(msg.error)); }
+            else toast(msg.error);
+            return;
+          }
+          if (msg.kind === 'closed') {
+            this.destroy();
+            syncOnlineState({ left: true });
+            toast('방장이 방을 종료했습니다.');
+            return;
+          }
+          if (msg.kind === 'joined' && !settled) {
+            settled = true; clearTimeout(t); resolve(msg.data);
+            return;
+          }
+          if (msg.kind === 'state') {
+            syncOnlineState(msg.data);
+          }
+        });
+        conn.on('close', () => {
+          if (online?.mode === 'p2p' && !this.isHost) {
+            toast('방장과의 연결이 끊겼습니다.');
+          }
+        });
+      });
+    });
+  }
+};
+
+async function roomApi(type, extra = {}) {
+  const mode = online?.mode || await detectBackendMode();
+
+  if (mode === 'p2p') {
+    if (type === 'create') return P2P.createHost(extra.name, extra.settings || {});
+    if (type === 'join') return P2P.joinGuest(extra.code, extra.name);
+    if (P2P.isHost) return P2P.hostHandle({ type, key: online?.key, ...extra });
+    if (!P2P.hostConn?.open) throw Error('방장과의 연결이 끊겼습니다.');
+    P2P.hostConn.send({ type, key: online?.key, rev: online?.data?.rev, ...extra });
+    if (type === 'leave') { P2P.destroy(); return { left: true }; }
+    return online.data;
+  }
+
+  const payload = {
+    type,
+    code: extra.code || online?.code,
+    key: extra.key || online?.key,
+    rev: online?.data?.rev,
+    ...extra
+  };
+  const r = await fetch('/api/room', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+  const data = await r.json().catch(() => ({ error: '서버 응답을 읽지 못했습니다.' }));
+  if (!r.ok) throw Error(data.error || '서버 연결에 실패했습니다.');
+  return { ...data, mode: 'worker' };
+}
+
+function syncOnlineState(data) {
+  if (data.left) {
+    if (online?.code) try { sessionStorage.removeItem('room:' + online.code); } catch {}
+    online = null;
+    state = null;
+    screen = 'home';
+    history.replaceState(null, '', location.pathname);
+    closeModal();
+    render();
+    return;
+  }
+  const code = data.code;
+  const key = data.key || online?.key;
+  const mode = data.mode || online?.mode || 'worker';
+  online = { code, key, data, mode };
+  if (key && mode === 'worker') {
+    try { sessionStorage.setItem('room:' + code, key); } catch {}
+  }
+  if (location.protocol.startsWith('http') && new URL(location.href).searchParams.get('room') !== code) {
+    try { history.replaceState(null, '', '?room=' + code); } catch {}
+  }
+  if (data.game) {
+    const g = data.game;
+    const roundChanged = g.round !== lastOnlineRound;
+    const phaseChanged = g.phase !== lastOnlinePhase;
+    if (roundChanged || g.ownAction || g.phase !== 'selection') draft = { card: null, event: null };
+    state = g;
+    screen = 'play';
+    render();
+    if (phaseChanged && g.phase !== 'selection') {
+      const anyExact = (g.facts || []).some(f => f.exact);
+      anyExact ? SFX.exact() : SFX.reveal();
+      setTimeout(() => showEmote(anyExact ? 'exact' : 'good'), 350);
+      if (anyExact && (lastOnlinePhase === 'selection' || !lastOnlinePhase)) {
+        exactQueue = [];
+        for (const f of (g.facts || [])) {
+          for (const [pid, q] of Object.entries(f.draws || {})) {
+            const pl = g.players.find(x => x.id === pid);
+            if (pl) exactQueue.push({ player: pl, q, reward: exactReward(q) });
+          }
+        }
+        if (exactQueue.length) {
+          setTimeout(() => showNextExactModal(), 400);
+        }
+      }
+    }
+    if (phaseChanged && g.phase === 'completion' && g.paymentOptions?.length && !exactQueue.length) {
+      setTimeout(() => openPaymentModal(), 400);
+    }
+    if (phaseChanged && g.phase === 'ended' && !exactQueue.length) {
+      SFX.complete();
+      setTimeout(() => openResultsModal(), 380);
+    }
+    lastOnlineRound = g.round;
+    lastOnlinePhase = g.phase;
+  } else {
+    state = null;
+    lastOnlineRound = 0;
+    lastOnlinePhase = '';
+    screen = 'lobby';
+    render();
+  }
+}
+
+setInterval(async () => {
+  if (!online || online.mode !== 'worker' || pollBusy || document.hidden) return;
+  pollBusy = true;
+  try {
+    const data = await roomApi('view');
+    if (data.rev !== online?.data?.rev) syncOnlineState(data);
+  } catch {}
+  finally { pollBusy = false; }
+}, 1600);
+
+let prefs = { sfx: true, emotes: true };
+try {
+  const saved = JSON.parse(Store.get('119-v2-prefs') || '{}');
+  prefs = { sfx: saved.sfx !== false, emotes: saved.emotes !== false };
+  SFX.enabled = prefs.sfx;
+} catch {}
+
+let toastTimer = null;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.style.display = 'block';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.style.display = 'none', 2600);
+}
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const tokHtml = i => `<span class="tok" role="img" aria-label="${TOKEN_NAMES[i]}" style="--tx:${TOKEN_POS[i]}%"></span>`;
+const toksHtml = (v, all = false, vert = false) =>
+  `<span class="tok-row">${v.map((n, i) => (all || n) ? `<span class="tok-item ${vert ? 'vert' : ''}">${tokHtml(i)}<span>${vert ? '' : '×'}${n}</span></span>` : '').join('') || '<span style="font-size:10.5px;opacity:.5">없음</span>'}</span>`;
+
+function getSupply(s) { return STOCK.map((n, i) => n - s.players.reduce((a, p) => a + p.tokens[i], 0)); }
+function relayActor(s) {
+  if (s.phase !== 'selection') return null;
+  for (let i = 0; i < s.players.length; i++) {
+    const p = s.players[(s.start + i) % s.players.length];
+    if (!s.actions[p.id]) return p;
+  }
+  return null;
+}
+
+function createGame(count = 5, goal = 3, level = 'normal', rule = 'classic') {
+  const memoryPool = shuffle(MEMORIES), eventPool = shuffle(EVENTS);
+  const personas = ['support', 'fiery', 'analyst', 'cool'];
+  const players = Array.from({ length: count }, (_, i) => {
+    const m = memoryPool.pop(), deck = shuffle(POWER_DECK);
+    return {
+      id: 'p' + i, name: i === 0 ? '나' : `AI ${i}`, ai: i !== 0, persona: personas[(i - 1) % 4],
+      tokens: [0, 0, 0, 0, 0], completed: 0, completedIds: [], memoryId: m.id, costs: m.costs,
+      hand: deck.splice(0, 3), deck, discard: []
+    };
+  });
+  state = {
+    rule, level, goal, round: 1, start: 0, phase: 'selection', players,
+    events: eventPool.splice(0, count - 1).map(e => ({ ...e, waited: false })),
+    eventPool, eventDiscard: [], memoryPool,
+    exactPool: Array.from({ length: 20 }, (_, i) => i + 1), exactDiscard: [],
+    actions: {}, decisions: {}, facts: [], completions: [], winners: []
+  };
+  draft = { card: null, event: null }; exactQueue = []; screen = 'play';
+  saveGame(); render();
+  setTimeout(() => showEmote('start'), 500);
+  if (state.rule === 'relay') driveRelay();
+}
+
+function saveGame() { if (state) Store.set('119-v2-save', JSON.stringify(state)); }
+
+function showEmote(tag) {
+  if (!prefs.emotes || !state) return;
+  const ais = state.players.filter(p => p.ai);
+  if (!ais.length) return;
+  const p = ais[Math.floor(Math.random() * ais.length)];
+  const item = (EMOTES[p.persona] || EMOTES.support).find(x => x.tag === tag) || EMOTES.support[0];
+  const anchor = document.getElementById('p-' + p.id);
+  if (!anchor) return;
+  anchor.querySelector('.emote-pop')?.remove();
+  const el = document.createElement('div');
+  el.className = 'emote-pop';
+  const url = `${ASSET_BASE}/game/emotes/assets/${item.file.split('/').map(encodeURIComponent).join('/')}`;
+  el.innerHTML = `<img src="${url}" alt="${esc(item.label)}" onerror="this.outerHTML='<div class=\\'emote-txt\\'>${esc(item.label)}</div>'">`;
+  anchor.appendChild(el);
+  setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 250); }, 3200);
+}
+
+function awardTokens(p, val) {
+  const sup = getSupply(state), actual = val.map((n, i) => Math.min(n, sup[i])), before = [...p.tokens];
+  p.tokens = receive(p.tokens, actual);
+  return p.tokens.map((n, i) => n - before[i]);
+}
+function drawExactCard() {
+  if (!state.exactPool.length) { state.exactPool = [...state.exactDiscard]; state.exactDiscard = []; }
+  const [q] = state.exactPool.splice(Math.floor(Math.random() * state.exactPool.length), 1);
+  state.exactDiscard.push(q); return q;
+}
+
+function resolveReveal() {
+  state.phase = 'completion'; state.facts = []; state.decisions = {}; exactQueue = [];
+  let anyExact = false;
+  for (const e of state.events) {
+    const choices = Object.values(state.actions).filter(a => a.eventId === e.id);
+    if (!choices.length) continue;
+    const total = sum(choices.map(a => a.power)), success = total >= e.difficulty;
+    const exact = success && choices.length >= 2 && total === e.difficulty;
+    if (exact) anyExact = true;
+    const counts = {}; choices.forEach(a => counts[a.power] = (counts[a.power] || 0) + 1);
+    const ranked = success ? choices.filter(a => counts[a.power] === 1).sort((a, b) => b.power - a.power) : [];
+    const cancelled = success ? choices.filter(a => counts[a.power] > 1).map(a => a.id) : [];
+    const grants = {}, draws = {};
+    ranked.slice(0, 2).forEach((a, i) => {
+      grants[a.id] = awardTokens(state.players.find(x => x.id === a.id), i === 0 ? e.first : e.second);
+    });
+    if (exact) {
+      for (let k = 0; k < state.players.length; k++) {
+        const p = state.players[(state.start + k) % state.players.length];
+        if (choices.some(a => a.id === p.id)) {
+          const q = drawExactCard(); draws[p.id] = q;
+          const g = awardTokens(p, exactReward(q));
+          grants[p.id] = g.map((n, i) => n + (grants[p.id]?.[i] || 0));
+          exactQueue.push({ player: p, q, reward: exactReward(q) });
+        }
+      }
+    }
+    state.facts.push({ id: e.id, total, success, exact, ranked, cancelled, choices, grants, draws });
+  }
+  for (const p of state.players) {
+    if (p.ai) state.decisions[p.id] = choosePayment(p);
+    else if (!payments(p).length) state.decisions[p.id] = null;
+  }
+  anyExact ? SFX.exact() : SFX.reveal();
+  saveGame(); render();
+  setTimeout(() => showEmote(anyExact ? 'exact' : 'good'), 350);
+
+  if (exactQueue.length) {
+    setTimeout(() => showNextExactModal(), 420);
+  } else if (payments(state.players[0]).length) {
+    setTimeout(() => openPaymentModal(), 420);
+  }
+}
+
+function showNextExactModal() {
+  if (!exactQueue.length) {
+    closeModal();
+    if (state?.phase === 'ended') { openResultsModal(); return; }
+    const hasPay = online ? (state?.paymentOptions?.length > 0) : (state && payments(state.players[0]).length > 0);
+    if (hasPay) openPaymentModal();
+    return;
+  }
+  const { player, q, reward } = exactQueue[0];
+  const isPrank = q <= 9;
+  openModal('정확 대응 카드 공개', `
+    <div style="text-align:center;font-size:13px;color:var(--brass-hi);font-weight:700">${esc(player.name)}님이 뽑은 카드</div>
+    <div class="exact-showcase">
+      <h3>정확 대응</h3>
+      ${isPrank
+        ? `<div class="prank-img"></div><h2 style="margin:0;font-size:21px">장난 전화</h2><p style="margin:0;font-weight:700">추가 토큰 없음</p><small>소방관의 소중한 시간과 힘을 지켜주세요.</small>`
+        : `<div style="padding:12px 0">${toksHtml(reward)}</div><h2 style="margin:0;font-size:21px">${q === 20 ? '특별 지원' : '추가 보상 획득'}</h2><p style="margin:0;font-weight:700">토큰 ${sum(reward)}개</p>`}
+    </div>`, {
+    compact: true,
+    footerHtml: `<button class="gbtn gbtn-ember gbtn-xs" data-act="exact-next">${exactQueue.length > 1 ? '다음 카드 보기 →' : '확인'}</button>`
+  });
+}
+
+function finalizeCompletions() {
+  state.completions = [];
+  for (const p of state.players) {
+    const spent = state.decisions[p.id];
+    if (spent) {
+      p.tokens = p.tokens.map((n, i) => n - spent[i]);
+      p.completed++; p.completedIds.push(p.memoryId);
+      state.completions.push({ id: p.id, memoryId: p.memoryId, spent });
+    }
+  }
+  state.winners = winners(state.players, state.goal);
+  state.phase = state.winners.length ? 'ended' : 'result';
+  if (state.completions.length) { SFX.complete(); showEmote('complete'); }
+  saveGame(); render();
+  if (state.phase === 'ended') setTimeout(() => openResultsModal(), 300);
+}
+
+function advanceRound() {
+  for (let k = 0; k < state.players.length; k++) {
+    const p = state.players[(state.start + k) % state.players.length];
+    if (state.completions.some(c => c.id === p.id) && state.memoryPool.length) {
+      const m = state.memoryPool.pop(); p.memoryId = m.id; p.costs = m.costs;
+    }
+  }
+  for (const p of state.players) {
+    const a = state.actions[p.id];
+    p.hand.splice(a.cardIndex, 1); p.discard.push(a.power);
+    if (!p.deck.length) { p.deck = shuffle(p.discard); p.discard = []; }
+    p.hand.push(p.deck.pop());
+  }
+  const removed = [];
+  state.events = state.events.map(e => {
+    if (Object.values(state.actions).some(a => a.eventId === e.id) || e.waited) { removed.push(e.id); return null; }
+    return { ...e, waited: true };
+  });
+  state.eventDiscard.push(...removed);
+  state.events = state.events.map(e => {
+    if (e) return e;
+    if (!state.eventPool.length) { state.eventPool = shuffle(state.eventDiscard.map(id => EVENTS.find(x => x.id === id))); state.eventDiscard = []; }
+    return { ...state.eventPool.pop(), waited: false };
+  });
+  state.round++; state.start = (state.start + 1) % state.players.length;
+  state.phase = 'selection'; state.actions = {}; state.decisions = {}; state.facts = []; state.completions = [];
+  draft = { card: null, event: null }; saveGame(); render();
+  if (state.rule === 'relay') driveRelay();
+}
+
+async function driveRelay() {
+  if (!state || state.phase !== 'selection') return;
+  while (state && state.phase === 'selection') {
+    const cur = relayActor(state);
+    if (!cur || !cur.ai) { render(); return; }
+    render();
+    await new Promise(r => setTimeout(r, 400));
+    if (!state || state.phase !== 'selection') return;
+    const move = decideAI(state, cur);
+    state.actions[cur.id] = { id: cur.id, cardIndex: move.cardIndex, power: cur.hand[move.cardIndex], eventId: move.eventId };
+    if (Object.keys(state.actions).length === state.players.length) { resolveReveal(); return; }
+  }
+}
+
+function submitPlayerMove() {
+  if (draft.card === null || !draft.event) return;
+  SFX.confirm();
+  const p0 = state.players[0];
+  state.actions.p0 = { id: 'p0', cardIndex: draft.card, power: p0.hand[draft.card], eventId: draft.event };
+  if (state.rule === 'relay') {
+    if (Object.keys(state.actions).length === state.players.length) resolveReveal();
+    else driveRelay();
+    return;
+  }
+  for (const p of state.players.filter(x => x.ai)) {
+    const move = decideAI(state, p);
+    state.actions[p.id] = { id: p.id, cardIndex: move.cardIndex, power: p.hand[move.cardIndex], eventId: move.eventId };
+  }
+  resolveReveal();
+}
+
+// ===== Rendering =====
+function renderRecipe(m) {
+  if (m.type === '주력형') {
+    const main = m.costs[0].findIndex(n => n === 3), others = [0, 1, 2, 3].filter(i => i !== main);
+    return `<div class="mem-recipe"><div class="prio-main">${tokHtml(main)} <span>×3</span></div><div class="prio-sub"><div>나머지 중 서로 다른 2종류 각 1개</div><div class="prio-row">${others.map(tokHtml).join('')}</div></div></div>`;
+  }
+  return `<div class="mem-recipe">${m.costs.map((c, i) => (i ? '<div style="font-size:9.5px;font-weight:800;color:#7a6030">또는</div>' : '') + toksHtml([...c, 0])).join('')}</div>`;
+}
+
+function renderMemCard(id, { player = null, detailBtn = true, shimmer = false } = {}) {
+  const m = MEMORIES.find(x => x.id === id);
+  const prog = player ? Math.max(...m.costs.map(c => c.reduce((s, n, i) => s + Math.min(n, player.tokens[i]), 0))) : 0;
+  return `
+    <article class="mem-card ${shimmer ? 'shimmer' : ''}">
+      <span class="mem-badge">${m.type}</span>
+      <h3 class="mem-title">${esc(m.title)}</h3>
+      ${renderRecipe(m)}
+      ${player ? `<div class="prog-bar"><div class="prog-fill" style="width:${prog * 20}%"></div><div class="prog-txt">${prog} / 5</div></div>` : ''}
+      ${detailBtn ? `<button class="gbtn gbtn-slate gbtn-side" style="width:100%" data-act="detail:${m.id}">기억 자세히 보기</button>` : ''}
+    </article>`;
+}
+
+function renderHome() {
+  const hasSave = !!Store.get('119-v2-save');
+  const fsTxt = document.fullscreenElement ? '화면 복귀' : '전체 화면';
+  return `
+    <button class="gbtn gbtn-slate gbtn-xs floating-fs" data-act="fullscreen">${ICO.fs} <span data-fs-label>${fsTxt}</span></button>
+    <main class="home-viewport" aria-label="119 메모리얼 에브리데이">
+      <div class="home-art">
+        <img src="${ASSET_BASE}/art/home.png" alt="119 메모리얼 에브리데이 — 함께 출동하고, 기억을 이어갑니다." draggable="false">
+        ${HOME_CONTROLS.map(c => `
+          <button class="home-hot" data-act="${c.action}" aria-label="${c.label}" style="left:${c.x}%;top:${c.y}%;width:${c.w}%;height:${c.h}%">
+            <span class="sr-only">${c.label}</span>
+          </button>`).join('')}
+        <span class="home-music-removed" aria-hidden="true"></span>
+        <div class="home-resume-wrap">
+          ${hasSave ? `<button class="gbtn gbtn-gold gbtn-xs" data-act="resume">${ICO.flame} 저장한 AI 대전 이어하기</button>` : ''}
+          <button class="gbtn gbtn-slate gbtn-xs" data-act="gallery">${ICO.book} 36장의 기억 도감</button>
+        </div>
+      </div>
+    </main>`;
+}
+
+function renderBoard() {
+  const selfId = online ? state.selfId : 'p0';
+  const me = state.players.find(p => p.id === selfId) || state.players[0];
+  const myHand = online ? state.hand : me.hand;
+  const myDeckLen = online ? state.deckCount : me.deck.length;
+  const myCommitted = online ? !!state.ownAction : !!state.actions[selfId];
+  const ranks = new Map(rankPlayers(state.players, state.winners).map(x => [x.player.id, x.rank]));
+  const curActorId = online ? state.actor : (state.rule === 'relay' && state.phase === 'selection' ? relayActor(state)?.id : null);
+  const curActor = curActorId ? state.players.find(p => p.id === curActorId) : null;
+  const actionsList = Array.isArray(state.actions) ? state.actions : Object.values(state.actions || {});
+  const myTurnReady = state.phase === 'selection' && !myCommitted && (!curActorId || curActorId === selfId);
+  const selEv = state.events.find(e => e.id === draft.event);
+  const selPow = draft.card !== null ? myHand[draft.card] : null;
+  const sup = online ? state.supply : getSupply(state);
+  const fsTxt = document.fullscreenElement ? '화면 복귀' : '전체 화면';
+
+  let cmdHtml = '';
+  if (state.phase === 'ended') {
+    cmdHtml = `<div><h3>목표 달성</h3><p>${state.winners.map(id => esc(state.players.find(p => p.id === id).name)).join(', ')} 님이 기억을 이어주셨습니다.</p></div><div class="cmd-btns"><button class="gbtn gbtn-gold gbtn-cmd" data-act="results">최종 결과 보기</button></div>`;
+  } else if (state.phase === 'completion') {
+    const opts = online ? (state.paymentOptions || []) : payments(me);
+    cmdHtml = `<div><h3>${state.facts.some(f => f.exact) ? '정확 대응 발동!' : '출동 결과 공개'}</h3><p>${opts.length ? '기억 카드를 완성할 수 있습니다. 사용할 토큰을 선택해 주세요.' : (online ? '다른 대원의 기억 카드 완성 선택을 기다리고 있습니다.' : '보상 결과를 확인한 뒤 다음 단계로 진행하세요.')}</p></div><div class="cmd-btns"><button class="gbtn gbtn-slate gbtn-cmd" style="flex:0.7" data-act="round-detail">보상 내역</button>${opts.length ? `<button class="gbtn gbtn-gold gbtn-cmd" style="flex:1.3" data-act="open-payment">${ICO.check} 기억 카드 완성</button>` : (online ? '' : `<button class="gbtn gbtn-ember gbtn-cmd" style="flex:1.3" data-act="settle">결과 확정</button>`)}</div>`;
+  } else if (state.phase === 'result') {
+    const myNextDone = online && (state.readyNext || []).includes(selfId);
+    const nextLabel = online ? (myNextDone ? `대기 중 (${state.readyNext.length}/${state.humanCount})` : `다음 출동 (${state.readyNext.length}/${state.humanCount}) →`) : '다음 출동 →';
+    cmdHtml = `<div><h3>${state.completions.length ? '기억 카드 완성!' : '출동 완료'}</h3><p>${state.completions.length ? state.completions.map(c => esc(state.players.find(p => p.id === c.id).name)).join(', ') + ' 님이 기억 카드를 완성했습니다.' : '다음 출동을 준비해 주세요.'}</p></div><div class="cmd-btns"><button class="gbtn gbtn-slate gbtn-cmd" style="flex:0.7" data-act="round-detail">보상 내역</button><button class="gbtn gbtn-ember gbtn-cmd" style="flex:1.3" data-act="next-round" ${myNextDone ? 'disabled' : ''}>${nextLabel}</button></div>`;
+  } else if (myCommitted) {
+    cmdHtml = `<div><h3>출동 준비 완료</h3><p>다른 친구 대원의 출동 확정을 기다리고 있습니다.</p></div>`;
+  } else if (curActor && curActor.id !== selfId) {
+    cmdHtml = `<div><h3>${esc(curActor.name)}의 출동 차례</h3><p>앞선 대원이 출동지를 선택하고 있습니다. 숫자는 전원 제출 후 함께 공개됩니다.</p></div>`;
+  } else {
+    cmdHtml = `<div><h3>${selEv ? `${'ABCD'[state.events.indexOf(selEv)]} 사건 선택됨` : '출동할 사건과 출동력 카드를 선택하세요'}</h3><p>${selEv && selPow ? `출동력 <b>${selPow}</b> · ${esc(selEv.title)} — 출동을 확정하시겠습니까?` : '사건의 난이도와 보상을 확인하고 손패 1장과 사건 1곳을 골라주세요.'}</p></div><div class="cmd-btns"><button class="gbtn gbtn-slate gbtn-cmd" style="flex:0.65" data-act="cancel-draft" ${draft.card === null && !draft.event ? 'disabled' : ''}>선택 취소</button><button class="gbtn gbtn-ember gbtn-cmd" style="flex:1.35" data-act="confirm-move" ${!selEv || !selPow ? 'disabled' : ''}>${ICO.flame} 출동 확정</button></div>`;
+  }
+
+  return `
+    <div class="stage-viewport">
+      <main class="board-stage">
+        <header class="hud">
+          <div class="hud-left">
+            <span class="hud-title">119 메모리얼 에브리데이</span>
+            <span class="hud-pill">${state.rule === 'relay' ? '순차 출동' : '원래 규칙'} · ${state.round}라운드</span>
+            <span class="hud-pill">${online ? '친구방 ' + esc(online.code.slice(0, 6).toUpperCase()) : 'AI ' + ({ easy: '쉬움', normal: '보통', hard: '어려움' }[state.level])}</span>
+          </div>
+          <div class="hud-right">
+            <button class="gbtn gbtn-gold gbtn-hud" data-act="fullscreen">${ICO.fs} <span data-fs-label>${fsTxt}</span></button>
+            <button class="gbtn gbtn-slate gbtn-hud" data-act="help">${ICO.help} 규칙</button>
+            <button class="gbtn gbtn-slate gbtn-hud" data-act="settings">${ICO.gear} 설정</button>
+            <button class="gbtn gbtn-slate gbtn-hud" data-act="home">${ICO.home} 홈</button>
+          </div>
+        </header>
+
+        <section class="players-row" style="--players:${state.players.length}">
+          ${state.players.map((p, idx) => `
+            <button class="p-card ${p.id === selfId ? 'self' : ''} ${curActor?.id === p.id ? 'active-turn' : ''}" id="p-${p.id}" data-act="profile:${p.id}">
+              <div class="p-avatar" style="--face:${[14.8, 32.4, 50, 67.5, 85][idx]}%"><span class="p-rank">${ranks.get(p.id)}위</span></div>
+              <div class="p-head"><span class="p-name">${esc(p.name)}</span><span class="p-goal">${p.completed}/${state.goal}</span></div>
+              <div>${toksHtml(p.tokens, true, true)}</div>
+              <div class="p-foot">
+                <span>${state.rule === 'relay' && state.players[state.start].id === p.id ? '★ 시작 대원' : '기억 카드 보기'}</span>
+                ${(online ? p.committed : state.actions[p.id]) && state.phase === 'selection' ? '<span style="color:#7ae582;font-weight:800">✓ 완료</span>' : curActor?.id === p.id ? '<span style="color:var(--brass-hi);font-weight:800">● 차례</span>' : ''}
+              </div>
+            </button>`).join('')}
+        </section>
+
+        <div class="play-grid">
+          <aside class="sidebar">
+            <div class="panel-box goal-box"><span>목표 기억 카드</span><strong>${me.completed} / ${state.goal}</strong></div>
+            ${renderMemCard(me.memoryId, { player: me })}
+            <div class="panel-box comp-box">
+              <span>완성한 기억 (${me.completed})</span>
+              <button class="gbtn gbtn-gold gbtn-side" data-act="completed">보기</button>
+            </div>
+          </aside>
+
+          <section class="arena">
+            <div class="inc-grid" style="--events:${state.events.length}">
+              ${state.events.map((e, i) => {
+                const f = state.facts.find(x => x.id === e.id);
+                const placed = actionsList.filter(a => a.eventId === e.id);
+                const stCls = f ? (f.exact ? 'exact' : f.success ? 'ok' : 'fail') : '';
+                const stTxt = f ? `${f.total} / ${e.difficulty} · ${f.exact ? '정확 대응!' : f.success ? '대응 성공' : '출동력 부족'}` : (state.phase === 'selection' ? '출동 대기' : '출동 없음');
+                return `
+                  <article class="inc-card ${draft.event === e.id ? 'selected' : ''} ${f?.exact ? 'exact-glow' : ''}" data-act="select-event:${e.id}">
+                    <div class="inc-head">
+                      <span class="inc-letter">${'ABCD'[i]}</span>
+                      <span class="inc-title">${esc(e.title)}</span>
+                      <button class="inc-info-btn" data-act="event-info:${e.id}" aria-label="사건 정보">i</button>
+                    </div>
+                    <div class="inc-art">
+                      <img src="${ASSET_BASE}/art/events/${e.id}.webp" alt="${esc(e.title)}" loading="eager" draggable="false">
+                      <div class="inc-diff"><span>난이도 <b>${e.difficulty}</b></span>${e.waited ? '<span class="wait-badge">마지막 대기</span>' : ''}</div>
+                    </div>
+                    <div class="inc-rewards">
+                      <div>1위<div>${toksHtml(e.first)}</div></div>
+                      <div>2위<div>${toksHtml(e.second)}</div></div>
+                    </div>
+                    <div class="inc-stat ${stCls}">${stTxt}</div>
+                    <div class="slots">
+                      ${Array.from({ length: 5 }, (_, sIdx) => {
+                        const a = placed[sIdx];
+                        if (!a) return '<div class="slot">·</div>';
+                        const hide = state.phase === 'selection' && state.rule === 'relay';
+                        const canc = f?.cancelled?.includes(a.id);
+                        const nm = state.players.find(p => p.id === a.id)?.name || '';
+                        return `<div class="slot card ${hide ? 'back' : ''} ${a.id === selfId ? 'mine' : ''} ${canc ? 'canc' : ''}"><span>${hide ? '119' : (a.power ?? '119')}</span><small>${esc(nm)}</small></div>`;
+                      }).join('')}
+                    </div>
+                  </article>`;
+              }).join('')}
+            </div>
+
+            <div class="dock">
+              <div class="panel-box hand-dock">
+                <div class="pile"><div class="pile-box">119</div><span>덱 ${myDeckLen}</span></div>
+                <div class="hand">
+                  ${myHand.map((n, i) => `
+                    <button class="pcard ${draft.card === i ? 'active' : ''}" style="--tilt:${(i - 1) * 4.5}deg" data-act="select-card:${i}" ${!myTurnReady ? 'disabled' : ''}>
+                      <span class="pcard-corner-tl">${n}</span>
+                      ${ICO.shield}
+                      <span class="pcard-num">${n}</span>
+                      <span class="pcard-tag">출동력</span>
+                      <span class="pcard-corner-br">${n}</span>
+                    </button>`).join('')}
+                </div>
+                <div class="pile"><div class="pile-box" style="opacity:.78">${me.discard.at(-1) ?? '·'}</div><span>버림 ${me.discard.length}</span></div>
+              </div>
+              <div class="panel-box cmd-dock">${cmdHtml}</div>
+            </div>
+          </section>
+
+          <aside class="panel-box supply-rail">
+            <div><h4>공급처</h4>${sup.map((n, i) => `<div class="sup-row">${tokHtml(i)}<span>${n}</span></div>`).join('')}</div>
+            <div>
+              <div class="deck-stat">사건 덱<strong>${online ? state.eventCount : state.eventPool.length}장</strong></div>
+              <div class="deck-stat">정확 대응<strong>${online ? state.exactCount : state.exactPool.length}장</strong></div>
+              <div class="deck-stat">기억 덱<strong>${online ? state.memoryCount : state.memoryPool.length}장</strong></div>
+            </div>
+          </aside>
+        </div>
+      </main>
+    </div>`;
+}
+
+// ===== Modals =====
+function openModal(title, bodyHtml, { compact = false, cream = false, footerHtml = '<button class="gbtn gbtn-slate gbtn-xs" data-act="close-modal">닫기</button>' } = {}) {
+  document.getElementById('modal-root').innerHTML = `
+    <div class="modal-backdrop">
+      <section class="modal-box ${compact ? 'compact' : ''}" role="dialog" aria-modal="true">
+        <header class="modal-head">
+          <h2>${title}</h2>
+          <button class="gbtn gbtn-slate gbtn-icon" data-act="close-modal" aria-label="닫기">✕</button>
+        </header>
+        <div class="modal-body ${cream ? 'cream' : ''}">${bodyHtml}</div>
+        ${footerHtml ? `<footer class="modal-foot">${footerHtml}</footer>` : ''}
+      </section>
+    </div>`;
+}
+function closeModal() { document.getElementById('modal-root').innerHTML = ''; }
+
+
+function openRoomModal(mode, prefillCode = '') {
+  const isCreate = mode === 'create';
+  openModal(isCreate ? '친구와 함께할 방 만들기' : '초대받은 방에 참여하기', `
+    <div class="field">
+      <label>내 별명</label>
+      <input id="rm-nick" class="text-input" maxlength="16" placeholder="소방친구" autocomplete="off">
+    </div>
+    ${isCreate ? `
+      <div class="form-grid">
+        <div class="field"><label>게임 규칙</label><select id="rm-rule"><option value="classic">원래 규칙 (동시 공개)</option><option value="relay">변형 · 순차 출동</option></select></div>
+        <div class="field"><label>전체 인원</label><select id="rm-cap"><option value="3">3명</option><option value="4">4명</option><option value="5" selected>5명</option></select></div>
+        <div class="field"><label>목표 기억 카드</label><select id="rm-goal"><option value="3" selected>3장</option><option value="4">4장</option><option value="5">5장</option><option value="6">6장</option><option value="7">7장</option></select></div>
+      </div>` : `
+      <div class="field">
+        <label>초대 코드</label>
+        <input id="rm-code" class="text-input" maxlength="200" value="${esc(prefillCode)}" placeholder="초대 링크 또는 방 코드 붙여넣기" autocomplete="off">
+      </div>`}
+    <p style="margin:0;font-size:12px;color:var(--muted)">로그인 없이 별명만으로 입장하며, 같은 탭 새로고침 시 내 좌석으로 자동 복귀됩니다.</p>`, {
+    compact: true,
+    footerHtml: `<button class="gbtn gbtn-slate gbtn-xs" data-act="close-modal">취소</button><button class="gbtn gbtn-ember gbtn-xs" data-act="${isCreate ? 'do-room-create' : 'do-room-join'}">${ICO.flame} ${isCreate ? '방 만들기' : '입장하기'}</button>`
+  });
+}
+
+function openSetupModal() {
+  openModal('AI와 함께 출동', `
+    <div class="form-grid">
+      <div class="field"><label>게임 규칙</label><select id="opt-rule"><option value="classic">원래 규칙 (동시 공개)</option><option value="relay">변형 · 순차 출동</option></select></div>
+      <div class="field"><label>참가 인원</label><select id="opt-count"><option value="3">3명 (나 + AI 2명)</option><option value="4">4명 (나 + AI 3명)</option><option value="5" selected>5명 (나 + AI 4명)</option></select></div>
+      <div class="field"><label>목표 기억 카드</label><select id="opt-goal"><option value="3" selected>3장 (빠른 대전)</option><option value="4">4장</option><option value="5">5장 (표준)</option><option value="6">6장</option><option value="7">7장 (장기전)</option></select></div>
+      <div class="field"><label>AI 난이도</label><select id="opt-level"><option value="easy">쉬움</option><option value="normal" selected>보통</option><option value="hard">어려움</option></select></div>
+    </div>`, {
+    compact: true,
+    footerHtml: `<button class="gbtn gbtn-slate gbtn-xs" data-act="close-modal">취소</button><button class="gbtn gbtn-ember gbtn-xs" data-act="start-game">${ICO.flame} 출동 시작</button>`
+  });
+}
+
+function openPaymentModal() {
+  const selfId = online ? state.selfId : 'p0';
+  const me = state.players.find(p => p.id === selfId) || state.players[0];
+  const opts = online ? (state.paymentOptions || []) : payments(me);
+  if (!opts.length) return;
+  const sp = opts[0][4] === 1;
+  openModal(sp ? '특별 지원을 사용할까요?' : '기억 카드 완성', `
+    <p style="margin:0;font-size:13px;color:var(--muted)">${sp ? '부족한 기본 토큰 1개를 특별 지원으로 대신해 완성할 수 있습니다.' : '기본 토큰 5개가 모여 기억 카드를 완성합니다.'}</p>
+    ${renderMemCard(me.memoryId, { detailBtn: false, shimmer: true })}
+    ${opts.map((v, i) => `<div class="row-item">${toksHtml(v)}<button class="gbtn gbtn-gold gbtn-xs" data-act="pay:${i}">사용하고 완성</button></div>`).join('')}
+  `, { compact: true, footerHtml: sp ? `<button class="gbtn gbtn-slate gbtn-xs" data-act="pay:keep">이번에는 보관</button>` : '' });
+}
+
+function openResultsModal() {
+  const st = rankPlayers(state.players, state.winners);
+  openModal('목표 달성 — 기억을 이어주셔서 감사합니다', `
+    <div style="display:grid;gap:9px">
+      ${st.map(({ player: p, rank }) => `
+        <div class="row-item" style="padding:10px 13px;border-radius:10px;border:1.5px solid ${state.winners.includes(p.id) ? 'var(--brass-hi)' : 'rgba(255,255,255,0.1)'};background:${state.winners.includes(p.id) ? 'rgba(212,166,83,0.16)' : 'rgba(255,255,255,0.02)'}">
+          <div><strong style="font-size:15px;color:${state.winners.includes(p.id) ? 'var(--brass-hi)' : '#fff'}">${rank}위 · ${esc(p.name)}</strong><div style="font-size:11.5px;color:var(--muted)">완성 ${p.completed}/${state.goal}장</div></div>
+          ${toksHtml(p.tokens, true)}
+        </div>`).join('')}
+    </div>`, {
+    footerHtml: `<button class="gbtn gbtn-slate gbtn-xs" data-act="home">처음 화면</button>${!online || online.data.self === online.data.hostId ? '<button class="gbtn gbtn-ember gbtn-xs" data-act="rematch">다시 대전</button>' : ''}`
+  });
+}
+
+function openSettingsModal() {
+  openModal('환경 설정', `
+    <div class="row-item"><span>효과음 (Web Audio)</span><button class="gbtn ${prefs.sfx ? 'gbtn-gold' : 'gbtn-slate'} gbtn-xs" data-act="toggle:sfx">${prefs.sfx ? '켜짐' : '꺼짐'}</button></div>
+    <div class="row-item"><span>AI 감정표현 이모트</span><button class="gbtn ${prefs.emotes ? 'gbtn-gold' : 'gbtn-slate'} gbtn-xs" data-act="toggle:emotes">${prefs.emotes ? '켜짐' : '꺼짐'}</button></div>
+    <div class="row-item"><span>전체 화면 전환</span><button class="gbtn gbtn-slate gbtn-xs" data-act="fullscreen">${ICO.fs} 전환</button></div>
+    <div class="row-item"><span>저장 데이터 초기화</span><button class="gbtn gbtn-slate gbtn-xs" data-act="clear-save">초기화</button></div>`, { compact: true });
+}
+
+function renderLobby() {
+  const r = online.data;
+  const members = r.members || [];
+  const isHost = r.self === r.hostId;
+  const meRow = members.find(p => p.id === r.self);
+  const cfg = r.settings;
+  const humans = members.filter(m => !m.bot).length;
+  const bots = members.filter(m => m.bot).length;
+  const openSlots = Math.max(0, cfg.capacity - members.length);
+  const canStart = members.length === cfg.capacity && members.every(m => m.ready);
+
+  const levelLabels = { easy: '쉬움', normal: '보통', hard: '어려움' };
+  const personaLabels = { support: '응원형', fiery: '열정형', analyst: '분석형', cool: '냉정형' };
+
+  return `
+    <main class="lobby-stage">
+      <section class="lobby-panel">
+        <header class="lobby-top">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+              <span style="font-size:11px;font-weight:800;letter-spacing:.16em;color:var(--brass)">119 MEMORIAL FRIEND ROOM</span>
+              <span class="mode-chip ${online.mode === 'p2p' ? 'p2p' : ''}">${online.mode === 'p2p' ? '● 임시 P2P 연결' : '● 전용 서버 연결'}</span>
+            </div>
+            <h1>우리 소방대 대기실</h1>
+          </div>
+          <div class="lobby-code-box">
+            <span class="lobby-code">${esc(r.code)}</span>
+            <button class="gbtn gbtn-gold gbtn-xs" data-act="copy-invite">${location.protocol.startsWith('http') ? '초대 링크 복사' : '방 코드 복사'}</button>
+            <button class="gbtn gbtn-slate gbtn-xs" data-act="fullscreen">${ICO.fs} <span data-fs-label>${document.fullscreenElement ? '화면 복귀' : '전체 화면'}</span></button>
+          </div>
+        </header>
+
+        ${online.mode === 'p2p' ? `
+          <div class="lobby-warn">
+            <b>임시 P2P 모드 안내:</b> 서버 없이 열린 상태라 방장 화면이 서버 역할을 합니다. 안정적인 친구 초대를 위해서는 Cloudflare 전용 서버 주소에서 실행해 주세요.
+          </div>` : ''}
+
+        <div class="lobby-summary">
+          <span>사람 <b>${humans}명</b> · AI <b>${bots}명</b> · 친구 입장 가능 <b>${openSlots}자리</b></span>
+          <span>목표 기억 카드 <b>${cfg.goal}장</b></span>
+        </div>
+
+        <div class="lobby-settings-3">
+          <div class="field">
+            <label>게임 규칙</label>
+            <select id="lb-rule" data-lobby-cfg ${isHost ? '' : 'disabled'}>
+              <option value="classic" ${cfg.rule === 'classic' ? 'selected' : ''}>원래 규칙 (동시 공개)</option>
+              <option value="relay" ${cfg.rule === 'relay' ? 'selected' : ''}>변형 · 순차 출동</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>전체 인원</label>
+            <select id="lb-cap" data-lobby-cfg ${isHost ? '' : 'disabled'}>
+              ${[3, 4, 5].map(n => `<option value="${n}" ${cfg.capacity === n ? 'selected' : ''} ${n < members.length ? 'disabled' : ''}>${n}명</option>`).join('')}
+            </select>
+          </div>
+          <div class="field">
+            <label>목표 기억 카드</label>
+            <select id="lb-goal" data-lobby-cfg ${isHost ? '' : 'disabled'}>
+              ${[3, 4, 5, 6, 7].map(n => `<option value="${n}" ${cfg.goal === n ? 'selected' : ''}>${n}장</option>`).join('')}
+            </select>
+          </div>
+          ${isHost ? `<button class="gbtn gbtn-gold gbtn-hud" data-act="room-add-ai" ${members.length < cfg.capacity ? '' : 'disabled'}>+ AI 추가</button>` : '<div></div>'}
+        </div>
+
+        <div class="lobby-seats" style="--cap:${cfg.capacity}">
+          ${Array.from({ length: cfg.capacity }, (_, idx) => {
+            const p = members[idx];
+            if (!p) {
+              return `<div class="lobby-seat empty">
+                <div class="p-avatar" style="--face:${[14.8, 32.4, 50, 67.5, 85][idx]}%;opacity:.45"></div>
+                <b>빈 자리</b>
+                <small>친구를 기다려요</small>
+                <span class="wait-pill">입장 가능</span>
+              </div>`;
+            }
+            return `<div class="lobby-seat ${p.id === r.self ? 'me' : ''}">
+              <div class="p-avatar" style="--face:${[14.8, 32.4, 50, 67.5, 85][idx]}%"></div>
+              <b>${esc(p.name)}${p.id === r.hostId ? ' ★' : ''}</b>
+              <small>${p.bot ? 'AI 대원' : p.id === r.self ? '나 (접속 중)' : '친구 대원'}</small>
+              <span class="${p.ready ? 'ready-pill' : 'wait-pill'}">${p.ready ? '✓ 준비 완료' : '준비 중'}</span>
+
+              <div class="bot-ctrls">
+                ${cfg.rule === 'relay' && members.length > 1 ? `
+                  <label>출동 순서
+                    <select data-seat-swap="${p.id}" ${isHost ? '' : 'disabled'}>
+                      ${members.map((_, j) => `<option value="${j}" ${idx === j ? 'selected' : ''}>${j + 1}번째</option>`).join('')}
+                    </select>
+                  </label>` : ''}
+                ${p.bot ? `
+                  <label>난이도
+                    <select data-bot-level="${p.id}" ${isHost ? '' : 'disabled'}>
+                      ${Object.entries(levelLabels).map(([k, v]) => `<option value="${k}" ${p.level === k ? 'selected' : ''}>${v}</option>`).join('')}
+                    </select>
+                  </label>
+                  <label>성격
+                    <select data-bot-persona="${p.id}" ${isHost ? '' : 'disabled'}>
+                      ${Object.entries(personaLabels).map(([k, v]) => `<option value="${k}" ${p.persona === k ? 'selected' : ''}>${v}</option>`).join('')}
+                    </select>
+                  </label>
+                  ${isHost ? `<button class="gbtn gbtn-slate gbtn-xs" style="width:100%;margin-top:2px" data-act="room-remove-ai:${p.id}">AI 빼기</button>` : ''}` : ''}
+              </div>
+            </div>`;
+          }).join('')}
+        </div>
+
+        <p style="margin:0;font-size:12px;color:var(--muted);line-height:1.5">
+          방장이 <b>[+ AI 추가] / [AI 빼기]</b>로 친구 자리를 자유롭게 조절하고, AI마다 <b>난이도와 성격</b>을 따로 지정할 수 있습니다. 설정 변경 후 친구는 다시 준비 완료를 눌러주세요.
+        </p>
+
+        <footer class="lobby-actions">
+          <button class="gbtn gbtn-slate gbtn-hud" data-act="room-leave">방 나가기</button>
+          <div style="display:flex;gap:10px">
+            ${isHost
+              ? `<button class="gbtn gbtn-ember gbtn-cmd" style="flex:none;min-width:210px" data-act="room-start" ${canStart ? '' : 'disabled'}>${ICO.flame} 함께 출동 시작</button>`
+              : `<button class="gbtn ${meRow?.ready ? 'gbtn-slate' : 'gbtn-gold'} gbtn-cmd" style="flex:none;min-width:190px" data-act="room-ready">${meRow?.ready ? '준비 취소' : '✓ 준비 완료'}</button>`}
+          </div>
+        </footer>
+      </section>
+    </main>`;
+}
+
+function render() {
+  if (screen === 'home') document.getElementById('app').innerHTML = renderHome();
+  else if (screen === 'lobby' && online) document.getElementById('app').innerHTML = renderLobby();
+  else document.getElementById('app').innerHTML = renderBoard();
+  fitStage();
+}
+
+document.addEventListener('change', async e => {
+  if (!online) return;
+  try {
+    if (e.target.matches('[data-lobby-cfg]')) {
+      const data = await roomApi('configure', {
+        settings: {
+          rule: document.getElementById('lb-rule').value,
+          capacity: Number(document.getElementById('lb-cap').value),
+          goal: Number(document.getElementById('lb-goal').value)
+        }
+      });
+      syncOnlineState(data);
+      toast('방 설정을 적용했습니다.');
+    } else if (e.target.dataset.botLevel) {
+      const botId = e.target.dataset.botLevel;
+      const data = await roomApi('configure', { botId, level: e.target.value });
+      syncOnlineState(data);
+      toast('AI 난이도를 변경했습니다.');
+    } else if (e.target.dataset.botPersona) {
+      const botId = e.target.dataset.botPersona;
+      const data = await roomApi('configure', { botId, persona: e.target.value });
+      syncOnlineState(data);
+      toast('AI 성격을 변경했습니다.');
+    } else if (e.target.dataset.seatSwap) {
+      const seatId = e.target.dataset.seatSwap;
+      const data = await roomApi('configure', { seatId, seat: Number(e.target.value) });
+      syncOnlineState(data);
+      toast('출동 순서를 변경했습니다.');
+    }
+  } catch (err) {
+    toast(err.message);
+    render();
+  }
+});
+
+// ===== Global Event Delegation =====
+document.addEventListener('click', async e => {
+  if (e.target.classList.contains('modal-backdrop')) { SFX.click(); closeModal(); return; }
+  const el = e.target.closest('[data-act]');
+  if (!el || el.disabled || el.dataset.busy === '1') return;
+  el.dataset.busy = '1';
+  try {
+  const [act, arg] = el.dataset.act.split(':');
+  switch (act) {
+    case 'fullscreen': SFX.click(); toggleFullscreen(); break;
+    case 'setup': SFX.click(); openSetupModal(); break;
+    case 'start-game': {
+      SFX.confirm();
+      const rule = document.getElementById('opt-rule')?.value || 'classic';
+      const count = Number(document.getElementById('opt-count')?.value || 5);
+      const goal = Number(document.getElementById('opt-goal')?.value || 3);
+      const level = document.getElementById('opt-level')?.value || 'normal';
+      closeModal(); createGame(count, goal, level, rule);
+      break;
+    }
+    case 'room-create-form': SFX.click(); openRoomModal('create'); break;
+    case 'room-join-form': SFX.click(); openRoomModal('join'); break;
+    case 'do-room-create':
+      SFX.confirm();
+      try {
+        const data = await roomApi('create', {
+          name: document.getElementById('rm-nick')?.value || '방장',
+          settings: {
+            rule: document.getElementById('rm-rule')?.value || 'classic',
+            capacity: Number(document.getElementById('rm-cap')?.value || 5),
+            goal: Number(document.getElementById('rm-goal')?.value || 3)
+          }
+        });
+        closeModal();
+        syncOnlineState(data);
+        toast('방을 만들었습니다. 초대 링크를 친구에게 보내세요!');
+      } catch (err) { toast(err.message); }
+      break;
+    case 'do-room-join':
+      SFX.confirm();
+      try {
+        const rawInput = (document.getElementById('rm-code')?.value || '').trim();
+        let code = rawInput;
+        try {
+          if (/^https?:\/\//i.test(rawInput)) {
+            code = (new URL(rawInput).searchParams.get('room') || '').trim();
+          } else if (rawInput.includes('room=')) {
+            const m = rawInput.match(/room=([A-Za-z0-9]{6,16})/);
+            if (m) code = m[1];
+          }
+        } catch {}
+        code = code.replace(/[\s-]+/g, '');
+        if (!/^[A-Za-z0-9]{6,16}$/.test(code)) throw Error('초대 링크 또는 방 코드를 정확히 입력해 주세요.');
+        const data = await roomApi('join', {
+          code,
+          name: document.getElementById('rm-nick')?.value || '소방친구'
+        });
+        closeModal();
+        syncOnlineState(data);
+        toast('방에 입장했습니다!');
+      } catch (err) { toast(err.message); }
+      break;
+    case 'copy-invite':
+      SFX.click();
+      if (!location.protocol.startsWith('http')) {
+        try {
+          await navigator.clipboard.writeText(online.code);
+          toast(`방 코드 [${online.code}] 복사 완료! 친구에게 보내세요.`);
+        } catch {
+          openModal('방 코드 복사', `<input class="text-input" readonly value="${esc(online.code)}" onclick="this.select()">`, { compact: true });
+        }
+      } else {
+        const u = new URL(location.origin + location.pathname);
+        u.searchParams.set('room', online.code);
+        const link = u.href;
+        try {
+          await navigator.clipboard.writeText(link);
+          toast('초대 링크를 복사했습니다! 친구에게 바로 보내세요.');
+        } catch {
+          openModal('초대 링크 복사', `<p style="margin:0;font-size:13px;color:var(--muted)">아래 주소를 길게 눌러 복사한 뒤 친구에게 보내세요.</p><input class="text-input" readonly value="${esc(link)}" onclick="this.select()">`, { compact: true });
+        }
+      }
+      break;
+    case 'copy-code':
+      SFX.click();
+      try {
+        await navigator.clipboard.writeText(online.code);
+        toast('방 코드를 복사했습니다.');
+      } catch { toast(online.code); }
+      break;
+    case 'room-add-ai':
+      SFX.click();
+      try { syncOnlineState(await roomApi('configure', { addAI: true })); } catch (err) { toast(err.message); }
+      break;
+    case 'room-remove-ai':
+      SFX.click();
+      try { syncOnlineState(await roomApi('configure', { botId: arg, removeAI: true })); } catch (err) { toast(err.message); }
+      break;
+    case 'room-ready':
+      SFX.click();
+      try { syncOnlineState(await roomApi('ready')); } catch (err) { toast(err.message); }
+      break;
+    case 'room-start':
+      SFX.confirm();
+      try { syncOnlineState(await roomApi('start')); } catch (err) { toast(err.message); }
+      break;
+    case 'room-leave':
+      SFX.click();
+      try { syncOnlineState(await roomApi('leave')); } catch { online = null; screen = 'home'; render(); }
+      break;
+    case 'tutorial-guide':
+      SFX.click();
+      openModal('빠른 튜토리얼 — 30초 만에 익히기', `
+        <div class="panel-box" style="font-size:13px;line-height:1.75">
+          <strong style="color:var(--brass-hi)">Step 1. 기억 카드 확인</strong><br>좌측 내 기억 카드에 필요한 토큰 5개 조합을 확인하세요.<br><br>
+          <strong style="color:var(--brass-hi)">Step 2. 출동력 카드 + 사건 선택</strong><br>하단 손패 3장 중 1장과 중앙 사건 카드 1곳을 누르고 <b>출동 확정</b>을 누르세요.<br><br>
+          <strong style="color:var(--brass-hi)">Step 3. 합계 판정 & 정확 대응</strong><br>합계가 난이도 이상이면 성공! 같은 숫자는 상쇄되며, 2명 이상이 난이도를 정확히 맞추면 모두 <b>정확 대응 카드</b>를 뽑습니다.
+        </div>`, {
+        compact: true,
+        footerHtml: `<button class="gbtn gbtn-slate gbtn-xs" data-act="close-modal">닫기</button><button class="gbtn gbtn-ember gbtn-xs" data-act="start-easy">쉬움 난이도로 연습 시작</button>`
+      });
+      break;
+    case 'start-easy': SFX.confirm(); closeModal(); createGame(5, 3, 'easy', 'classic'); break;
+    case 'resume':
+      SFX.click();
+      try {
+        const s = JSON.parse(Store.get('119-v2-save'));
+        if (s?.players) { state = s; screen = 'play'; render(); break; }
+      } catch {}
+      toast('저장된 게임을 찾을 수 없습니다.');
+      break;
+    case 'home': SFX.click(); if (online) { try { syncOnlineState(await roomApi('leave')); } catch { online = null; state = null; screen = 'home'; render(); } } else { closeModal(); screen = 'home'; render(); } break;
+    case 'close-modal': SFX.click(); closeModal(); break;
+    case 'select-card': SFX.select(); draft.card = Number(arg); render(); break;
+    case 'select-event':
+      if (state?.phase !== 'selection' || (online ? state.ownAction : state.actions.p0)) return;
+      SFX.select(); draft.event = arg; render(); break;
+    case 'event-info': {
+      SFX.click();
+      const ev = state.events.find(x => x.id === arg);
+      if (!ev) return;
+      openModal(`${ev.id} · ${esc(ev.title)}`, `
+        <img src="${ASSET_BASE}/art/events/${ev.id}.webp" alt="${esc(ev.title)}" style="width:100%;max-height:240px;object-fit:cover;border-radius:10px">
+        <div class="row-item"><span>사건 난이도</span><strong style="font-size:20px;color:var(--brass-hi)">${ev.difficulty}</strong></div>
+        <div class="row-item"><span>1위 보상</span>${toksHtml(ev.first)}</div>
+        <div class="row-item"><span>2위 보상</span>${toksHtml(ev.second)}</div>`, { compact: true });
+      break;
+    }
+    case 'cancel-draft': SFX.click(); draft = { card: null, event: null }; render(); break;
+    case 'confirm-move': if (online) { SFX.confirm(); try { syncOnlineState(await roomApi('submit', { value: { cardIndex: draft.card, eventId: draft.event } })); draft = { card: null, event: null }; } catch (err) { toast(err.message); } } else submitPlayerMove(); break;
+    case 'exact-next': SFX.click(); exactQueue.shift(); showNextExactModal(); break;
+    case 'open-payment': SFX.click(); openPaymentModal(); break;
+    case 'pay': {
+      SFX.confirm();
+      const opts = online ? (state.paymentOptions || []) : payments(state.players[0]);
+      const spent = arg === 'keep' ? null : opts[Number(arg)];
+      closeModal();
+      if (online) {
+        try { syncOnlineState(await roomApi('complete', { value: { spent } })); } catch (err) { toast(err.message); }
+      } else {
+        state.decisions.p0 = spent;
+        finalizeCompletions();
+      }
+      break;
+    }
+    case 'settle': SFX.click(); finalizeCompletions(); break;
+    case 'next-round': SFX.click(); if (online) { try { syncOnlineState(await roomApi('next')); } catch (err) { toast(err.message); } } else advanceRound(); break;
+    case 'results': SFX.click(); openResultsModal(); break;
+    case 'rematch': SFX.confirm(); closeModal(); if (online) { try { syncOnlineState(await roomApi('rematch')); } catch (err) { toast(err.message); } } else createGame(state.players.length, state.goal, state.level, state.rule); break;
+    case 'detail': {
+      SFX.click();
+      const m = MEMORIES.find(x => x.id === arg);
+      if (!m) return;
+      openModal('기억 카드 자세히 보기', `
+        <div class="two-cols">
+          ${renderMemCard(m.id, { detailBtn: false })}
+          <div>
+            <h3 style="font-family:var(--font-serif);font-size:21px;margin:0 0 10px">${esc(m.title)}</h3>
+            <p style="font-size:14.5px;line-height:1.8;margin:0 0 16px">${esc(m.description)}</p>
+            <div style="padding-top:12px;border-top:1px solid rgba(18,31,51,0.18)">
+              <strong style="font-size:12.5px">완성 조건</strong>
+              <p style="font-size:13px;margin:5px 0 0">${esc(m.conditionText)}</p>
+            </div>
+          </div>
+        </div>`, { cream: true });
+      break;
+    }
+    case 'gallery':
+      SFX.click();
+      openModal('36장의 기억 도감', `<div class="gallery">${MEMORIES.map(m => renderMemCard(m.id)).join('')}</div>`, { cream: true });
+      break;
+    case 'completed': {
+      SFX.click();
+      const selfId = online ? state.selfId : 'p0';
+      const ids = (state.players.find(p => p.id === selfId) || state.players[0]).completedIds;
+      openModal(`완성한 기억 카드 (${ids.length}/${state.goal})`,
+        ids.length ? `<div class="gallery">${ids.map(id => renderMemCard(id)).join('')}</div>` : '<p>아직 완성한 기억 카드가 없습니다.</p>', { cream: true });
+      break;
+    }
+    case 'profile': {
+      SFX.click();
+      const p = state.players.find(x => x.id === arg);
+      if (!p) return;
+      openModal(`${esc(p.name)}의 기억 카드`, `
+        <div class="two-cols">
+          ${renderMemCard(p.memoryId, { player: p })}
+          <div>
+            <h4 style="margin:0 0 10px">현재 보유 토큰</h4>
+            ${toksHtml(p.tokens, true)}
+            <p style="margin-top:16px;font-size:13.5px">완성한 기억 카드: <b>${p.completed} / ${state.goal}장</b></p>
+          </div>
+        </div>`, { cream: true });
+      break;
+    }
+    case 'round-detail':
+      SFX.click();
+      openModal(`${state.round}번째 출동 보상 내역`, state.facts.map(f => {
+        const ev = state.events.find(x => x.id === f.id);
+        return `<div class="panel-box">
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:13px">
+            <strong>${esc(ev.title)}</strong>
+            <span style="color:var(--brass-hi)">합계 ${f.total} / 난이도 ${ev.difficulty} (${f.exact ? '정확 대응' : f.success ? '성공' : '부족'})</span>
+          </div>
+          ${f.choices.map(a => {
+            const p = state.players.find(x => x.id === a.id), draw = f.draws[a.id];
+            return `<div class="row-item" style="padding:6px 0;font-size:12.5px">
+              <span>${esc(p.name)} · 출동력 ${a.power}${f.cancelled.includes(a.id) ? ' (중복 상쇄)' : ''}${draw ? (draw <= 9 ? ' · 정확 대응: 장난전화' : ' · 정확 대응 보상') : ''}</span>
+              ${toksHtml(f.grants[a.id] || [0,0,0,0,0])}
+            </div>`;
+          }).join('')}
+        </div>`;
+      }).join('') || '<p>기록이 없습니다.</p>');
+      break;
+    case 'help':
+      SFX.click();
+      openModal('게임 방법 & 세부 규칙 Q&A', `
+        <div class="panel-box" style="font-size:13px;line-height:1.72">
+          <strong style="color:var(--brass-hi)">핵심 진행 흐름</strong><br>
+          1. 내 기억 카드에 필요한 토큰과 공개된 사건의 보상을 확인합니다.<br>
+          2. 손패 3장 중 1장과 출동할 사건을 골라 출동을 확정합니다.<br>
+          3. 합계가 난이도 이상이면 성공! 같은 숫자는 순위에서 빠지며 높은 숫자 순으로 1·2위 보상을 받습니다.<br>
+          4. 2명 이상이 난이도를 정확히 맞추면 참가자 모두 정확 대응 카드를 뽑습니다.<br>
+          5. 토큰 5개로 기억 카드를 완성하고, 목표 장수를 먼저 달성하면 승리합니다.
+        </div>
+        <div style="display:grid;gap:7px">${QA_LIST.map(([q, a]) => `<details class="qa-box"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>`, {
+        footerHtml: `<button class="gbtn gbtn-gold gbtn-xs" data-act="gallery">${ICO.book} 36장의 기억 보기</button><button class="gbtn gbtn-slate gbtn-xs" data-act="close-modal">닫기</button>`
+      });
+      break;
+    case 'settings': SFX.click(); openSettingsModal(); break;
+    case 'toggle':
+      prefs[arg] = !prefs[arg];
+      if (arg === 'sfx') SFX.enabled = prefs.sfx;
+      Store.set('119-v2-prefs', JSON.stringify(prefs));
+      SFX.click(); openSettingsModal();
+      break;
+    case 'clear-save':
+      Store.del('119-v2-save');
+      SFX.click(); closeModal(); toast('저장 데이터를 초기화했습니다.');
+      if (screen === 'home') render();
+      break;
+  }
+  } finally {
+    delete el.dataset.busy;
+  }
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeModal();
+  if (e.key === 'Enter' && (e.target.id === 'rm-nick' || e.target.id === 'rm-code')) {
+    const submitBtn = document.querySelector('[data-act="do-room-create"], [data-act="do-room-join"]');
+    if (submitBtn && !submitBtn.disabled) submitBtn.click();
+  }
+});
+render();
+
+// Auto-resume existing session or open Join modal when visiting ?room=<code>
+(async () => {
+  const mode = await detectBackendMode();
+  const roomParam = (new URL(location.href).searchParams.get('room') || '').trim();
+  if (!/^[A-Za-z0-9]{6,16}$/.test(roomParam)) return;
+  if (mode === 'worker' && /^[a-f0-9]{16}$/i.test(roomParam)) {
+    const lc = roomParam.toLowerCase();
+    let savedKey = null;
+    try { savedKey = sessionStorage.getItem('room:' + lc); } catch {}
+    if (savedKey) {
+      try {
+        const data = await roomApi('view', { code: lc, key: savedKey });
+        online = { code: lc, key: savedKey, data, mode: 'worker' };
+        syncOnlineState(data);
+        toast('기존 좌석으로 자동 복귀했습니다.');
+        return;
+      } catch {}
+    }
+  }
+  openRoomModal('join', roomParam);
+})();
+</script>
+</body>
+</html>
